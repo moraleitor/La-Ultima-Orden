@@ -4,12 +4,15 @@ extends Node
 
 enum EstadoPedido { ABIERTO, ENTREGADO, VENCIDO }
 
+const REACCION_CORRECTA_SEGUNDOS := 0.40
+const REACCION_MALA_SEGUNDOS := 0.85
+
 var t := 0.0                        # tiempo del turno (t = 0 al terminar la introducción)
 var activo := false
 var siguiente := 0                  # próxima llegada de la secuencia
 var pedidos: Array[Dictionary] = []
 var posiciones: Array[int] = []     # 4 posiciones de cliente; -1 = libre
-var reacciones: Dictionary = {}     # indice -> segundos restantes de reacción
+var reacciones: Dictionary = {}     # indice -> instante del turno en que acaba la reacción
 
 
 func _ready() -> void:
@@ -38,7 +41,7 @@ func _process(delta: float) -> void:
 	t += delta
 	# Orden de resolución (M11): vencimientos, luego entregas (llegan por señal), luego llegadas.
 	_revisar_vencimientos_y_alertas()
-	_avanzar_reacciones(delta)
+	_avanzar_reacciones()
 	_procesar_llegadas()
 	_revisar_fin()
 
@@ -106,19 +109,22 @@ func _cerrar(p: Dictionary, correcto: bool, vencido: bool) -> void:
 		Events.pedido_vencido.emit(p.indice)
 	else:
 		Events.pedido_entregado.emit(p.indice, correcto)
-	reacciones[p.indice] = Config.REACCION_SEGUNDOS
+
+	var duracion := REACCION_CORRECTA_SEGUNDOS if correcto else REACCION_MALA_SEGUNDOS
+	reacciones[p.indice] = t + duracion
 	p["correcto"] = correcto
 
 
-func _avanzar_reacciones(delta: float) -> void:
+func _avanzar_reacciones() -> void:
 	for indice in reacciones.keys():
-		reacciones[indice] -= delta
-		if reacciones[indice] <= 0.0:
-			reacciones.erase(indice)
-			var pos := posiciones.find(indice)
-			if pos != -1:
-				posiciones[pos] = -1
-			Events.reaccion_terminada.emit(indice, _buscar(indice).get("correcto", false))
+		if t < float(reacciones[indice]):
+			continue
+
+		reacciones.erase(indice)
+		var pos := posiciones.find(indice)
+		if pos != -1:
+			posiciones[pos] = -1
+		Events.reaccion_terminada.emit(indice, _buscar(indice).get("correcto", false))
 
 
 func _revisar_fin() -> void:

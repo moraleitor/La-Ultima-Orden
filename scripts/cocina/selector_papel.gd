@@ -17,7 +17,7 @@ func _ready() -> void:
 		papeles.append(papel)
 
 	Events.intento_iniciado.connect(_reiniciar)
-	Events.cliente_llego.connect(_on_cliente_llego)
+	Events.cliente_en_mesa.connect(_on_cliente_llego)
 	Events.reaccion_terminada.connect(_on_reaccion_terminada)
 	Events.entradas_bloqueadas.connect(_on_bloqueo)
 	_reiniciar()

@@ -3,6 +3,10 @@
 [ext_resource type="Script" uid="uid://ckuvo7ccn6jo0" path="res://scripts/visual/indicador_corte.gd" id="18_rv1yf"]
 [ext_resource type="AudioStream" uid="uid://crjn24kx0nfa2" path="res://Audios/cortar comida/cortando_comida.mp3" id="19_gv1js"]
 [ext_resource type="Script" uid="uid://dcy6xvqrt5kud" path="res://scripts/visual/indicador_hornilla.gd" id="20_0hoep"]
+[ext_resource type="AudioStream" uid="uid://i4wg4y3lei1t" path="res://Audios/a cocinar/Food_sizzling_5.mp3" id="23_vd7f6"]
+[ext_resource type="Script" uid="uid://b7la8cmrpwdq" path="res://scenes/mapa/sonido_cocina.gd" id="24_065uo"]
+[ext_resource type="AudioStream" uid="uid://j6fk6pgxx330" path="res://Audios/tomar comida/SonidoAgarrar_Optimizado.mp3" id="29_065uo"]
+[ext_resource type="Script" uid="uid://c11rkpp43e3hh" path="res://scenes/mapa/sonido_agarrar.gd" id="30_2skjw"]
 [ext_resource type="Texture2D" uid="uid://4p55c7lmw66s" path="res://assets/modelos/SBS_-_Tiny_Texture_Pack_2_-_512x512/512x512/Wood/Wood_13-512x512.png" id="e1"]
 [ext_resource type="Texture2D" uid="uid://xg1qtbeb6cct" path="res://assets/modelos/SBS_-_Tiny_Texture_Pack_2_-_512x512/512x512/Metal/Metal_17-512x512.png" id="e2"]
 [ext_resource type="Texture2D" uid="uid://bc17pdkml1no5" path="res://assets/modelos/SBS_-_Tiny_Texture_Pack_2_-_512x512/512x512/Metal/Metal_09-512x512.png" id="e3"]
@@ -297,7 +301,7 @@ script = ExtResource("18_rv1yf")
 
 [node name="SonidoCorte" type="AudioStreamPlayer" parent="Tabla" unique_id=1886628423]
 stream = ExtResource("19_gv1js")
-volume_db = -6.0
+volume_db = -10.0
 
 [node name="Hornilla" type="Node3D" parent="." unique_id=964983180 groups=["hornilla"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.9, 0.2)
@@ -324,6 +328,11 @@ shape = SubResource("h18")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 font_size = 10
 script = ExtResource("20_0hoep")
+
+[node name="SonidoCocina" type="AudioStreamPlayer" parent="Hornilla" unique_id=483735115]
+stream = ExtResource("23_vd7f6")
+volume_db = -20.0
+script = ExtResource("24_065uo")
 
 [node name="Plato" type="Node3D" parent="." unique_id=1811890057 groups=["plato"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.9, 0.2)
@@ -404,6 +413,11 @@ shape = SubResource("h27")
 
 [node name="DragController" type="Node3D" parent="." unique_id=1879031341]
 script = ExtResource("e23")
+
+[node name="SonidoAgarrar" type="AudioStreamPlayer" parent="DragController" unique_id=2142086133]
+stream = ExtResource("29_065uo")
+volume_db = -30.0
+script = ExtResource("30_2skjw")
 
 [node name="SelectorPapel" type="Node" parent="." unique_id=136471013]
 script = ExtResource("e24")

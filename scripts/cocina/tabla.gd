@@ -14,6 +14,10 @@ const FRECUENCIA_CORTE := 2.5
 const APOYO_IZQUIERDO := Vector3(-0.165, 0.045, 0.085)
 const DIRECCION_CODO_IZQUIERDO := Vector3(-0.55, -0.10, 1.0)
 
+const MEDIA_CEBOLLA: PackedScene = preload(
+	"res://assets/modelos/kenney_food-kit/Models/GLB format/onion-half.glb"
+)
+
 var ingrediente: Ingrediente = null
 var progreso := 0.0
 var bloqueada := false
@@ -31,6 +35,7 @@ var _pose_zanahoria: Transform3D
 	get_parent().get_node("DragController") as DragController
 )
 @onready var sonido_corte: AudioStreamPlayer = $SonidoCorte
+
 
 func _ready() -> void:
 	Events.entradas_bloqueadas.connect(_cambiar_bloqueo)
@@ -106,7 +111,6 @@ func _physics_process(delta: float) -> void:
 			sonido_corte.play(2.9)
 			print("[AUDIO CORTE] Sonido iniciado.")
 
-
 	# Al completar el cronómetro el puño conserva el mango hasta soltar.
 	if ingrediente.estado != Ingrediente.Estado.CRUDO:
 		return
@@ -118,7 +122,6 @@ func _physics_process(delta: float) -> void:
 	if _golpe_anterior < 0.85 and golpe >= 0.85:
 		_emitir_particulas_ingrediente()
 	_golpe_anterior = golpe
-
 
 	if progreso >= Config.CORTE_SEGUNDOS:
 		# Detener el audio cuando finalizan los 2 segundos.
@@ -169,7 +172,6 @@ func _mover_cuchillo(golpe: float) -> void:
 				progreso,
 				global_basis.orthonormalized()
 			)
-
 
 
 func _detener_sonido() -> void:
@@ -253,45 +255,124 @@ func _emitir_particulas_ingrediente() -> void:
 
 
 func _mostrar_ingrediente_picado() -> void:
-	if ingrediente.nombre == "zanahoria":
-		var modelo := ingrediente.get_node_or_null("Modelo") as Node3D
-		if modelo:
-			# Recupera la pose que usa el ingrediente al quedar picado.
-			modelo.transform = _pose_zanahoria
+	var modelo := ingrediente.get_node_or_null("Modelo") as Node3D
+	var entero := ingrediente.get_node_or_null("Entero") as Node3D
+	var picado := ingrediente.get_node_or_null("Picado") as Node3D
 
-	var nodo_picado := ingrediente.get_node_or_null("Picado") as Node3D
-	var nodo_entero := ingrediente.get_node_or_null("Entero") as Node3D
-	if nodo_picado and nodo_entero:
-		nodo_entero.hide()
-		nodo_picado.show()
+	if ingrediente.nombre == "zanahoria" and modelo != null:
+		modelo.transform = _pose_zanahoria
+
+	# Oculta el modelo entero al completar el corte.
+	if modelo != null:
+		modelo.hide()
+	if entero != null:
+		entero.hide()
+
+	# Usa la versión picada de la escena si ya existe.
+	if picado != null:
+		picado.show()
 		return
 
-	# Si el modelo no trae una versión picada, muestra los trozos aquí.
-	ingrediente.scale = Vector3(1.15, 0.45, 1.15)
-	var trozos_picados := Node3D.new()
-	trozos_picados.name = "TrozoPicadosVisual"
-	ingrediente.add_child(trozos_picados)
-	trozos_picados.scale = Vector3(1.0 / 1.15, 1.0 / 0.45, 1.0 / 1.15)
-	trozos_picados.position = Vector3(0.0, -0.02, 0.0)
+	# Las mallas visuales viajan con el ingrediente.
+	picado = Node3D.new()
+	picado.name = "Picado"
+	ingrediente.add_child(picado)
 
-	var mat_trozo := StandardMaterial3D.new()
-	mat_trozo.albedo_color = _obtener_color_ingrediente()
-	mat_trozo.roughness = 0.7
-	var offsets := [
-		Vector3(-0.045, 0.015, 0.03),
-		Vector3(0.05, 0.015, -0.025),
-		Vector3(0.02, 0.015, 0.045),
-		Vector3(-0.035, 0.015, -0.04),
+	var nombre := ingrediente.nombre.to_lower()
+	if nombre == "cebolla":
+		_crear_cebolla_picada(picado)
+		return
+
+	var material := StandardMaterial3D.new()
+	material.roughness = 0.8
+
+	if nombre == "zanahoria":
+		material.albedo_color = Color("#e87c2d")
+		_crear_rodajas_zanahoria(picado, material)
+	else:
+		material.albedo_color = Color("#d9ba81")
+		_crear_dados_papa(picado, material)
+
+
+func _crear_rodajas_zanahoria(
+	contenedor: Node3D, material: StandardMaterial3D
+) -> void:
+	var posiciones: Array[Vector2] = [
+		Vector2(-0.043, -0.025),
+		Vector2(-0.014, -0.030),
+		Vector2(0.017, -0.026),
+		Vector2(0.043, -0.014),
+		Vector2(-0.034, 0.004),
+		Vector2(-0.006, 0.002),
+		Vector2(0.025, 0.008),
+		Vector2(-0.023, 0.031),
+		Vector2(0.009, 0.030),
 	]
-	for offset: Vector3 in offsets:
-		var cubito := MeshInstance3D.new()
-		var caja := BoxMesh.new()
-		caja.size = Vector3(0.032, 0.022, 0.032)
-		caja.material = mat_trozo
-		cubito.mesh = caja
-		cubito.position = offset
-		cubito.rotation_degrees.y = offset.x * 400.0
-		trozos_picados.add_child(cubito)
+
+	for i in range(posiciones.size()):
+		var radio := 0.0115 + float(i % 3) * 0.0015
+		var rodaja := CylinderMesh.new()
+		rodaja.top_radius = radio
+		rodaja.bottom_radius = radio * 0.95
+		rodaja.height = 0.007 + float(i % 2) * 0.002
+		rodaja.radial_segments = 8
+		rodaja.rings = 0
+		rodaja.material = material
+
+		var pieza := MeshInstance3D.new()
+		pieza.mesh = rodaja
+		pieza.position = Vector3(posiciones[i].x, rodaja.height * 0.5, posiciones[i].y)
+		pieza.rotation_degrees.y = 13.0 * float(i)
+		contenedor.add_child(pieza)
+
+
+func _crear_dados_papa(
+	contenedor: Node3D, material: StandardMaterial3D
+) -> void:
+	var posiciones: Array[Vector2] = [
+		Vector2(-0.039, -0.023),
+		Vector2(-0.010, -0.028),
+		Vector2(0.020, -0.026),
+		Vector2(0.042, -0.008),
+		Vector2(-0.036, 0.010),
+		Vector2(-0.011, 0.013),
+		Vector2(0.016, 0.007),
+		Vector2(0.032, 0.030),
+	]
+
+	for i in range(posiciones.size()):
+		var dado := BoxMesh.new()
+		dado.size = Vector3(
+			0.018 + float(i % 3) * 0.003,
+			0.012 + float(i % 2) * 0.004,
+			0.017 + float((i + 1) % 3) * 0.003
+		)
+		dado.material = material
+
+		var pieza := MeshInstance3D.new()
+		pieza.mesh = dado
+		pieza.position = Vector3(posiciones[i].x, dado.size.y * 0.5, posiciones[i].y)
+		pieza.rotation_degrees.y = -24.0 + 11.0 * float(i)
+		contenedor.add_child(pieza)
+
+
+func _crear_cebolla_picada(contenedor: Node3D) -> void:
+	var centros: Array[Vector3] = [
+		Vector3(-0.032, 0.0, -0.020),
+		Vector3(0.006, 0.0, -0.024),
+		Vector3(0.031, 0.0, 0.010),
+		Vector3(-0.015, 0.0, 0.024),
+	]
+
+	for i in range(centros.size()):
+		var pieza := MEDIA_CEBOLLA.instantiate() as Node3D
+
+		# Apoya la cara cortada y compensa el pivote de la media cebolla.
+		var giro_horizontal := Basis(Vector3.UP, deg_to_rad(-25.0 + 29.0 * float(i)))
+		var acostada := Basis(Vector3.BACK, -PI * 0.5)
+		pieza.basis = (giro_horizontal * acostada).scaled_local(Vector3.ONE * 0.13)
+		pieza.position = centros[i] - pieza.basis * Vector3(0.0, 0.125, 0.0)
+		contenedor.add_child(pieza)
 
 
 func retirar() -> Ingrediente:

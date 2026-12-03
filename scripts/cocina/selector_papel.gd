@@ -17,7 +17,8 @@ func _ready() -> void:
 		papeles.append(papel)
 
 	Events.intento_iniciado.connect(_reiniciar)
-	Events.cliente_llego.connect(_on_cliente_llego)
+	Events.cliente_en_mesa.connect(_on_cliente_llego)
+	Events.cliente_empieza_salida.connect(_on_cliente_empieza_salida)
 	Events.reaccion_terminada.connect(_on_reaccion_terminada)
 	Events.entradas_bloqueadas.connect(_on_bloqueo)
 	_reiniciar()
@@ -43,16 +44,27 @@ func _on_cliente_llego(indice: int, _ingredientes: Array, posicion: int) -> void
 	print("Gabriela: papel ", posicion + 1, " asignado al pedido ", indice + 1)
 
 
+func _on_cliente_empieza_salida(indice: int, _posicion: int) -> void:
+	_retirar_papel(indice)
+
+
 func _on_reaccion_terminada(indice: int, _correcto: bool) -> void:
+	_retirar_papel(indice)
+
+
+func _retirar_papel(indice: int) -> void:
 	var posicion := ocupantes.find(indice)
 	if posicion == -1:
 		return
-	ocupantes[posicion] = -1
-	if papeles[posicion] != null:
-		papeles[posicion].indice = -1
+
+	# Cierra la vista ampliada si el jugador estaba leyendo este pedido.
 	if seleccionado == indice:
 		_finalizar_consulta()
 		seleccionado = -1
+
+	ocupantes[posicion] = -1
+	if papeles[posicion] != null:
+		papeles[posicion].indice = -1
 
 
 func seleccionar_papel(papel: PapelView) -> void:

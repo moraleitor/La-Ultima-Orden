@@ -81,6 +81,9 @@ func _process(delta: float) -> void:
 
 
 func _on_apagon() -> void:
+	# Si perdiste por mirar al acechador, el susto ya lo dio él.
+	if Niveles.derrota_por_acechador:
+		return
 	if _tween:
 		_tween.kill()
 	position = FONDO

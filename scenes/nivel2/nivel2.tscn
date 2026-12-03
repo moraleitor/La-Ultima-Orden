@@ -1,0 +1,208 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cdm6mudg08txd" path="res://scripts/luz/luz_parpadeante.gd" id="7_o6xl0"]
+[ext_resource type="Script" uid="uid://gw0isn26jbcl" path="res://scripts/core/disparador.gd" id="8_85g3d"]
+[ext_resource type="Script" uid="uid://dn7o6j5t6p6qi" path="res://scripts/visual/vista_papel_ampliado.gd" id="8_choun"]
+[ext_resource type="Script" uid="uid://cf5ega1jtv24c" path="res://scripts/core/sistema_eventos.gd" id="9_choun"]
+[ext_resource type="AudioStream" uid="uid://bkrebfofjxb7m" path="res://Audios/audios backround/Crying_moaning_ambience_2.mp3" id="14_a8y0u"]
+[ext_resource type="AudioStream" uid="uid://245aiwm2m3mm" path="res://Audios/game over/Piano_stinger_dissonent_2.mp3" id="15_jbj1t"]
+[ext_resource type="Script" uid="uid://cml7do3iok4kq" path="res://scenes/sonido_game_over.gd" id="16_muem4"]
+[ext_resource type="AudioStream" uid="uid://b62sbqhv32d58" path="res://Audios/cliente_aparece_en_escena/Ghost_moan_2.mp3" id="17_dp3eg"]
+[ext_resource type="Script" uid="uid://bxjvwpqnebgdp" path="res://scenes/sonido_cliente.gd" id="18_0ld40"]
+[ext_resource type="AudioStream" uid="uid://b4ay3c505rdx1" path="res://Audios/insatisfacción_cliente/AudioMounstro_serDeOtroMundo2(3).mp3" id="19_0ld40"]
+[ext_resource type="Script" uid="uid://c7qbl2imh0ww0" path="res://scenes/sonido_insatisfaccion.gd" id="20_gqmmt"]
+[ext_resource type="Script" uid="uid://biww58kaeum8x" path="res://scripts/core/main.gd" id="e1"]
+[ext_resource type="PackedScene" path="res://scenes/nivel2/mapa_nivel2.tscn" id="e2"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="e3"]
+[ext_resource type="PackedScene" path="res://scenes/cliente/cliente.tscn" id="e4"]
+[ext_resource type="PackedScene" path="res://scenes/screamer/screamer.tscn" id="e5"]
+[ext_resource type="PackedScene" path="res://scenes/zonas/luces_clientes.tscn" id="e6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/reloj_hud.tscn" id="reloj1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/victoria_hud.tscn" id="victoria1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/vidas_hud.tscn" id="vidas1"]
+[ext_resource type="Script" path="res://scripts/visual/avisos_hud.gd" id="avisos1"]
+[ext_resource type="Script" path="res://scripts/nivel2/acechador.gd" id="acech1"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("e1")
+nivel = 2
+
+[node name="Mapa" parent="." unique_id=652437019 instance=ExtResource("e2")]
+
+[node name="Player" parent="." unique_id=775458092 instance=ExtResource("e3")]
+movimiento_lateral = true
+limite_lateral = 1.5
+
+[node name="Cliente1" parent="." unique_id=164684445 instance=ExtResource("e4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0, -1.2)
+
+[node name="Cliente2" parent="." unique_id=1185333206 instance=ExtResource("e4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0, -1.2)
+posicion = 1
+
+[node name="Cliente3" parent="." unique_id=251627380 instance=ExtResource("e4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0, -1.2)
+posicion = 2
+
+[node name="Cliente4" parent="." unique_id=1142557926 instance=ExtResource("e4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, -1.2)
+posicion = 3
+
+[node name="Acechador" type="Node3D" parent="."]
+script = ExtResource("acech1")
+
+[node name="Screamer" parent="." unique_id=765466396 instance=ExtResource("e5")]
+
+[node name="LucesClientes" parent="." unique_id=1967841289 instance=ExtResource("e6")]
+
+[node name="WorkLight" type="OmniLight3D" parent="." unique_id=1386516996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0.2)
+light_color = Color(0.85, 0.82, 0.55, 1)
+light_energy = 1.2
+shadow_enabled = true
+omni_range = 6.0
+script = ExtResource("7_o6xl0")
+
+[node name="VidasHud" parent="." unique_id=512375081 instance=ExtResource("vidas1")]
+
+[node name="RelojHud" parent="." unique_id=1173885903 instance=ExtResource("reloj1")]
+
+[node name="VictoriaHud" parent="." unique_id=211625730 instance=ExtResource("victoria1")]
+
+[node name="AvisosHud" type="CanvasLayer" parent="."]
+script = ExtResource("avisos1")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=108869114]
+
+[node name="TinteAlerta" type="ColorRect" parent="UI" unique_id=108796680]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.039215688, 0.07058824, 0.078431375)
+
+[node name="FlashRojo" type="ColorRect" parent="UI" unique_id=1458849963]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="PantallaApagon" type="ColorRect" parent="UI" unique_id=29383352]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0)
+
+[node name="GameOver" type="Label" parent="UI" unique_id=248988791]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -11.5
+offset_right = 44.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 30
+text = "GAMEOVER"
+
+[node name="VistaPapelAmpliado" type="Panel" parent="UI" unique_id=1515926072]
+self_modulate = Color(0.9098039, 0.88235295, 0.8117647, 0)
+custom_minimum_size = Vector2(380, 460)
+offset_right = 380.0
+offset_bottom = 460.0
+script = ExtResource("8_choun")
+
+[node name="FondoHoja" type="ColorRect" parent="UI/VistaPapelAmpliado" unique_id=789641442]
+layout_mode = 1
+offset_right = 140.0
+offset_bottom = 155.0
+color = Color(0.9098039, 0.88235295, 0.8117647, 1)
+
+[node name="BordeSucio" type="ReferenceRect" parent="UI/VistaPapelAmpliado/FondoHoja" unique_id=1496798933]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+border_color = Color(0.57254905, 0.019607844, 0.03529412, 1)
+border_width = 5.0
+editor_only = false
+
+[node name="TituloOrden" type="Label" parent="UI/VistaPapelAmpliado/FondoHoja" unique_id=966256498]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -65.0
+offset_top = 8.0
+offset_right = 65.0
+offset_bottom = 39.0
+grow_horizontal = 2
+offset_transform_enabled = true
+theme_override_colors/font_color = Color(0.078431375, 0.08627451, 0.10980392, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="ContenedorIngredientes" type="VBoxContainer" parent="UI/VistaPapelAmpliado/FondoHoja" unique_id=1423615870]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 30.0
+offset_right = 132.0
+offset_bottom = 148.0
+theme_override_constants/separation = 18
+
+[node name="Disparador" type="Area3D" parent="." unique_id=187650741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1)
+monitoring = false
+monitorable = false
+script = ExtResource("8_85g3d")
+
+[node name="LuzEvento" type="OmniLight3D" parent="." unique_id=1123095388]
+light_color = Color(1, 0.09019608, 0.16862746, 1)
+light_energy = 0.0
+light_cull_mask = 4294967294
+omni_range = 3.5
+
+[node name="SistemaEventos" type="Node" parent="." unique_id=242983136 node_paths=PackedStringArray("luz_evento", "luz_variable", "disparador", "tinte_pantalla", "flash_pantalla", "apagon_pantalla", "mensaje_apagon")]
+script = ExtResource("9_choun")
+luz_evento = NodePath("../LuzEvento")
+luz_variable = NodePath("../WorkLight")
+disparador = NodePath("../Disparador")
+tinte_pantalla = NodePath("../UI/TinteAlerta")
+flash_pantalla = NodePath("../UI/FlashRojo")
+apagon_pantalla = NodePath("../UI/PantallaApagon")
+mensaje_apagon = NodePath("../UI/GameOver")
+
+[node name="Ambiente" type="AudioStreamPlayer" parent="." unique_id=1123235194]
+stream = ExtResource("14_a8y0u")
+volume_db = -6.0
+autoplay = true
+parameters/looping = true
+
+[node name="SonidoGameOver" type="AudioStreamPlayer" parent="." unique_id=470981176]
+stream = ExtResource("15_jbj1t")
+volume_db = 2.0
+script = ExtResource("16_muem4")
+retraso_segundos = 1.5
+
+[node name="SonidoCliente" type="AudioStreamPlayer" parent="." unique_id=2130316956]
+stream = ExtResource("17_dp3eg")
+volume_db = 6.0
+script = ExtResource("18_0ld40")
+
+[node name="SonidoInsatisfaccion" type="AudioStreamPlayer" parent="." unique_id=24679787]
+stream = ExtResource("19_0ld40")
+script = ExtResource("20_gqmmt")

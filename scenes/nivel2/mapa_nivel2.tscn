@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/mapa/pasillo.tscn" id="e1"]
+[ext_resource type="PackedScene" path="res://scenes/nivel2/mesa_nivel2.tscn" id="e2"]
+[ext_resource type="Script" path="res://scenes/nivel2/mapa_nivel2.gd" id="e3"]
+[ext_resource type="Script" path="res://scripts/nivel2/luces_pasillo.gd" id="e4"]
+
+[sub_resource type="Environment" id="amb"]
+background_mode = 1
+background_color = Color(0.002, 0.003, 0.003, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.35, 0.42, 0.38, 1)
+ambient_light_energy = 0.16
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.012, 0.02, 0.014, 1)
+fog_density = 0.085
+
+[node name="Mapa" type="Node3D"]
+script = ExtResource("e3")
+
+[node name="Pasillo" parent="." instance=ExtResource("e1")]
+transform = Transform3D(1.35, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Mesa" parent="." instance=ExtResource("e2")]
+
+[node name="LucesPasillo" type="Node3D" parent="."]
+script = ExtResource("e4")
+
+[node name="Ambiente" type="WorldEnvironment" parent="."]
+environment = SubResource("amb")

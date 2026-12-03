@@ -26,6 +26,8 @@ func _on_tension_cambio(nivel: int) -> void:
 		_fijar(0.0)     # TODO (Danna): el apagón oculta cocina e interfaz durante 3 s
 		return
 	var objetivo: float = Config.LUZ_POR_NIVEL[nivel]
+	if not subio and not bajo:
+		return
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()

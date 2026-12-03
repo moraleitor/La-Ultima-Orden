@@ -11,6 +11,11 @@ const ALCANCE := 4.0          # m del rayo del clic
 const CURVA_DEDOS := 1.2      # rad que se cierra cada articulación
 const EJE_CURVA := Vector3.RIGHT
 
+# Nivel 2: el jugador se desliza a los lados con A y D. En el nivel 1 queda apagado.
+@export var movimiento_lateral := false
+@export var limite_lateral := 1.4
+@export var velocidad_lateral := 2.4
+
 @onready var camara: Camera3D = $Camara
 @onready var brazos: Node3D = $Camara/Brazos
 
@@ -23,6 +28,8 @@ var _tween: Tween
 var _mirada_forzada := false     # durante el screamer el jugador no controla la cabeza
 var _tween_mirada: Tween
 var _pitch_inicial := 0.0
+var _x_inicial := 0.0
+var _entradas_bloqueadas := false
 
 # Variables relacionadas a la pose de corte (brazos, malla modelo y posiciones) para volver al agarre normal al soltar el clic.
 var _reposo_brazos: Transform3D
@@ -66,8 +73,22 @@ func _ready() -> void:
 	_pos_brazos = brazos.position
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_pitch_inicial = camara.rotation.x
+	_x_inicial = position.x
 	Events.apagon_iniciado.connect(_mirar_screamer)
 	Events.intento_iniciado.connect(_recuperar_mirada)
+	Events.entradas_bloqueadas.connect(func(b: bool) -> void: _entradas_bloqueadas = b)
+
+
+func _process(delta: float) -> void:
+	if not movimiento_lateral or _mirada_forzada or _en_corte or _entradas_bloqueadas:
+		return
+	var eje := Input.get_axis("mover_izquierda", "mover_derecha")
+	if eje == 0.0:
+		return
+	position.x = clampf(
+		position.x + eje * velocidad_lateral * delta,
+		_x_inicial - limite_lateral, _x_inicial + limite_lateral
+	)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -426,6 +447,8 @@ func _posar_apoyo_izquierdo(peso: float) -> void:
     
     
 func _mirar_screamer() -> void:
+	if Niveles.derrota_por_acechador:
+		return
 	# La cabeza se levanta hacia el fondo para ver al screamer de frente.
 	_mirada_forzada = true
 	_soltar()
@@ -438,7 +461,9 @@ func _mirar_screamer() -> void:
 
 func _recuperar_mirada() -> void:
 	_mirada_forzada = false
+	_entradas_bloqueadas = false
 	if _tween_mirada:
 		_tween_mirada.kill()
 	camara.rotation.x = _pitch_inicial
 	rotation.y = 0.0
+	position.x = _x_inicial

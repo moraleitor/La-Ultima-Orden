@@ -34,6 +34,7 @@ static var _offset_base := Vector2.ZERO
 
 
 func _ready() -> void:
+	add_to_group("cliente")
 	visible = false
 	_inclinacion_reposo = _modelo.rotation.x
 

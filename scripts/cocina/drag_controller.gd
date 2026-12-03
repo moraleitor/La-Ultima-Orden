@@ -11,11 +11,14 @@ var origen: Node3D = null
 var bloqueado := false
 var tiempo_al_retirar := 0.0
 var arrastrando_plato := false
+var arrastrando_sucio: PlatoSucio = null   # nivel 2
+var _origen_sucio := Vector3.ZERO
 
 @onready var camara: Camera3D = get_viewport().get_camera_3d()
 @onready var tabla: Tabla = get_parent().get_node("Tabla") as Tabla
 @onready var hornilla: Hornilla = get_parent().get_node("Hornilla") as Hornilla
 @onready var plato: Plato = get_parent().get_node("Plato") as Plato
+@onready var fregadero: Fregadero = get_parent().get_node_or_null("Fregadero") as Fregadero
 @onready var selector_papel: SelectorPapel = get_parent().get_node("SelectorPapel") as SelectorPapel
 @onready var transform_original_plato: Transform3D = plato.transform
 
@@ -45,6 +48,16 @@ func _physics_process(_delta: float) -> void:
 			- camara.global_transform.basis.y * 0.15
 		)
 
+	# Nivel 2: el plato sucio también va frente a la cámara.
+	if arrastrando_sucio != null and is_instance_valid(arrastrando_sucio):
+		arrastrando_sucio.global_position = (
+			camara.global_position
+			- camara.global_transform.basis.z * 0.85
+			- camara.global_transform.basis.y * 0.15
+		)
+
+	_atender_lavado(_delta)
+
 	# Consultar un papel detiene solo las manipulaciones, no los relojes.
 	if not selector_papel.puede_manipular_comida():
 		return
@@ -55,7 +68,7 @@ func _physics_process(_delta: float) -> void:
 		return
 
 	if Input.is_action_just_pressed("seleccionar"):
-		if arrastrando == null and not arrastrando_plato:
+		if arrastrando == null and not arrastrando_plato and arrastrando_sucio == null:
 			# El papel se selecciona sin tomar ni mover ingredientes.
 			var objetivo := estacion_apuntada()
 			if objetivo is PapelView:
@@ -64,7 +77,9 @@ func _physics_process(_delta: float) -> void:
 			_comenzar_arrastre()
 
 	if Input.is_action_just_released("seleccionar"):
-		if arrastrando_plato:
+		if arrastrando_sucio != null:
+			_soltar_sucio()
+		elif arrastrando_plato:
 			_soltar_plato()
 		elif arrastrando != null:
 			_soltar_ingrediente()
@@ -94,6 +109,8 @@ func estacion_apuntada() -> Node3D:
 		while nodo != null:
 			if nodo is Plato and arrastrando_plato:
 				break
+			if nodo == arrastrando_sucio and arrastrando_sucio != null:
+				break
 
 			if nodo is ClienteView:
 				var cliente := nodo as ClienteView
@@ -101,8 +118,13 @@ func estacion_apuntada() -> Node3D:
 					return cliente
 				break
 
+			# Un plato metido en el fregadero cuenta como el fregadero.
+			if nodo is PlatoSucio and nodo.get_parent() is Fregadero:
+				return nodo.get_parent() as Node3D
+
 			if (nodo is FuenteIngredientes or nodo is Tabla
-					or nodo is Hornilla or nodo is Plato or nodo is PapelView):
+					or nodo is Hornilla or nodo is Plato or nodo is PapelView
+					or nodo is PlatoSucio or nodo is Fregadero):
 				return nodo as Node3D
 
 			nodo = nodo.get_parent()
@@ -131,6 +153,19 @@ func _tomar_de_fuente() -> void:
 
 func _comenzar_arrastre() -> void:
 	var objetivo := estacion_apuntada()
+
+	if objetivo is PlatoSucio:
+		var sucio := objetivo as PlatoSucio
+		if fregadero != null and sucio.get_parent() == fregadero:
+			# Se saca del fregadero para cambiarlo de lugar.
+			fregadero.retirar()
+			sucio.reparent(get_parent(), true)
+		arrastrando_sucio = sucio
+		_origen_sucio = sucio.posicion_mesa
+		return
+
+	if fregadero != null and objetivo == fregadero and fregadero.tiene_plato():
+		return
 
 	if objetivo is FuenteIngredientes:
 		_tomar_de_fuente()
@@ -245,6 +280,32 @@ func _soltar_plato() -> void:
 	_devolver_plato()
 
 
+func _soltar_sucio() -> void:
+	var sucio := arrastrando_sucio
+	arrastrando_sucio = null
+	if sucio == null or not is_instance_valid(sucio):
+		return
+	var destino := estacion_apuntada()
+	if fregadero != null and destino == fregadero and fregadero.recibir(sucio):
+		return
+	# En cualquier otro lugar vuelve a la mesa, donde la dejó el cliente.
+	sucio.reparent(get_parent(), false)
+	sucio.position = _origen_sucio
+
+
+func _atender_lavado(delta: float) -> void:
+	if fregadero == null:
+		return
+	if (
+		fregadero.tiene_plato() and arrastrando == null and not arrastrando_plato
+		and arrastrando_sucio == null and Input.is_action_pressed("seleccionar")
+		and estacion_apuntada() == fregadero
+	):
+		fregadero.frotar(delta)
+	else:
+		fregadero.pausar()
+
+
 func _devolver_plato() -> void:
 	if not arrastrando_plato:
 		return
@@ -331,6 +392,8 @@ func _cambiar_bloqueo(valor: bool) -> void:
 
 
 func _cancelar_arrastre() -> void:
+	if arrastrando_sucio != null:
+		_soltar_sucio()
 	_devolver_plato()
 	if arrastrando != null:
 		_devolver_ingrediente()

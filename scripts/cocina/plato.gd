@@ -27,6 +27,21 @@ const ENSALADA_EN_PLATO: PackedScene = preload(
 var contenido: Array[Ingrediente] = []
 var _presentacion: Node3D
 
+# Nivel 2: sin plato limpio no se puede servir. En el nivel 1 siempre está disponible.
+var disponible := true:
+	set(valor):
+		disponible = valor
+		if is_instance_valid(_loza):
+			_loza.visible = valor
+		if not valor:
+			if is_instance_valid(_presentacion):
+				_presentacion.hide()
+				_presentacion.queue_free()
+				_presentacion = null
+			for ing in contenido:
+				ing.queue_free()
+			contenido.clear()
+
 @onready var _loza := get_node_or_null("Loza") as Node3D
 
 
@@ -35,7 +50,7 @@ func _ready() -> void:
 
 
 func recibir(ing: Ingrediente) -> bool:
-	if contenido.size() >= Config.CAPACIDAD_PLATO or ing.estado != Ingrediente.Estado.COCIDO:
+	if not disponible or contenido.size() >= Config.CAPACIDAD_PLATO or ing.estado != Ingrediente.Estado.COCIDO:
 		return false
 	contenido.append(ing)
 	_actualizar_presentacion()

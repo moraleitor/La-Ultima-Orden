@@ -13,6 +13,8 @@ signal pausa_cambiada(en_pausa: bool)
 signal entradas_bloqueadas(bloqueadas: bool)  # durante apagón y amanecer
 
 # --- Pedidos (Felipe) ---
+signal cliente_empieza_salida(indice: int, posicion: int)
+signal cliente_termina_salida(indice: int, posicion: int)
 signal cliente_llego(indice: int, ingredientes: Array, posicion: int)
 signal cliente_en_mesa(indice: int, ingredientes: Array, posicion: int)
 signal pedido_actualizado(indice: int, restante: float)   # cada frame, por pedido abierto

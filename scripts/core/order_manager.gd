@@ -13,6 +13,7 @@ var siguiente := 0                  # próxima llegada de la secuencia
 var pedidos: Array[Dictionary] = []
 var posiciones: Array[int] = []     # 4 posiciones de cliente; -1 = libre
 var reacciones: Dictionary = {}     # indice -> instante del turno en que acaba la reacción
+var salidas: Dictionary = {}  # indice -> posición reservada durante la salida
 
 
 func _ready() -> void:
@@ -21,6 +22,7 @@ func _ready() -> void:
 	Events.apagon_iniciado.connect(func(): activo = false)
 	Events.amanecer_iniciado.connect(func(): activo = false)
 	Events.entrega_intentada.connect(_on_entrega_intentada)
+	Events.cliente_termina_salida.connect(_on_cliente_termina_salida)
 	_reiniciar()
 
 
@@ -30,6 +32,7 @@ func _reiniciar() -> void:
 	siguiente = 0
 	pedidos.clear()
 	reacciones.clear()
+	salidas.clear()
 	posiciones.clear()
 	for i in Config.POSICIONES_CLIENTE:
 		posiciones.append(-1)
@@ -48,6 +51,9 @@ func _process(delta: float) -> void:
 
 func _procesar_llegadas() -> void:
 	while siguiente < Config.LLEGADAS.size() and Config.LLEGADAS[siguiente] <= t:
+		if posiciones.find(-1) == -1:
+			return
+
 		_llega_cliente(siguiente)
 		siguiente += 1
 
@@ -122,13 +128,15 @@ func _avanzar_reacciones() -> void:
 
 		reacciones.erase(indice)
 		var pos := posiciones.find(indice)
-		if pos != -1:
-			posiciones[pos] = -1
-		Events.reaccion_terminada.emit(indice, _buscar(indice).get("correcto", false))
+		if pos == -1:
+			continue
+
+		salidas[indice] = pos
+		Events.cliente_empieza_salida.emit(indice, pos)
 
 
 func _revisar_fin() -> void:
-	if siguiente < Config.LLEGADAS.size() or not reacciones.is_empty():
+	if siguiente < Config.LLEGADAS.size() or not reacciones.is_empty() or not salidas.is_empty():
 		return
 	for p in pedidos:
 		if p.estado == EstadoPedido.ABIERTO:
@@ -142,3 +150,13 @@ func _buscar(indice: int) -> Dictionary:
 		if p.indice == indice:
 			return p
 	return {}
+
+func _on_cliente_termina_salida(indice: int, pos: int) -> void:
+	if salidas.get(indice, -1) != pos:
+		return
+	if pos < 0 or pos >= posiciones.size() or posiciones[pos] != indice:
+		return
+
+	salidas.erase(indice)
+	posiciones[pos] = -1
+	Events.reaccion_terminada.emit(indice, _buscar(indice).get("correcto", false))

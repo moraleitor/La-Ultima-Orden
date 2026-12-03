@@ -48,6 +48,9 @@ func _ready() -> void:
 			"clientes_plazo_largo": 3,
 			# Platillo que se muestra para cada combinación (ingredientes ordenados y unidos con "+").
 			"recetas": {
+				"tomate": ["tomato-slice", 0.9],
+				"hongo": ["mushroom-half", 0.9],
+				"pimiento": ["paprika-slice", 0.9],
 				"papa+tomate": ["tajine", 0.40],
 				"cebolla+hongo": ["pot-stew", 0.36],
 				"pimiento+zanahoria": ["skewer-vegetables", 0.40],

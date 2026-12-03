@@ -232,6 +232,45 @@ class _VectorIngrediente extends Control:
 			draw_line(c + Vector2(-6, 2) * s, c + Vector2(-1, 7) * s, tinta, 1.3, true)
 			draw_line(c + Vector2(-13, 11) * s, c + Vector2(-10, 14) * s, tinta, 1.2, true)
 
+		elif "tomate" in tipo:
+			draw_circle(c + Vector2(0, 3) * s, 17.0 * s, Color("#B5392E"))
+			draw_arc(c + Vector2(0, 3) * s, 17.0 * s, 0.0, TAU, 24, tinta, 1.8, true)
+			draw_line(c + Vector2(-7, -13) * s, c + Vector2(0, -9) * s, Color("#6E9468"), 2.4, true)
+			draw_line(c + Vector2(7, -13) * s, c + Vector2(0, -9) * s, Color("#6E9468"), 2.4, true)
+			draw_line(c + Vector2(0, -9) * s, c + Vector2(0, -17) * s, Color("#6E9468"), 2.4, true)
+
+		elif "hongo" in tipo:
+			var sombrero := PackedVector2Array([
+				c + Vector2(-20, 2) * s, c + Vector2(-16, -10) * s,
+				c + Vector2(0, -17) * s, c + Vector2(16, -10) * s,
+				c + Vector2(20, 2) * s
+			])
+			draw_colored_polygon(sombrero, Color("#A9825E"))
+			var cont_h := sombrero.duplicate()
+			cont_h.append(sombrero[0])
+			draw_polyline(cont_h, tinta, 1.8, true)
+			var tallo := PackedVector2Array([
+				c + Vector2(-5, 2) * s, c + Vector2(5, 2) * s,
+				c + Vector2(6, 18) * s, c + Vector2(-6, 18) * s
+			])
+			draw_colored_polygon(tallo, Color("#DCCBB0"))
+			var cont_t := tallo.duplicate()
+			cont_t.append(tallo[0])
+			draw_polyline(cont_t, tinta, 1.6, true)
+
+		elif "pimiento" in tipo:
+			var cuerpo_p := PackedVector2Array([
+				c + Vector2(-14, -10) * s, c + Vector2(0, -13) * s,
+				c + Vector2(14, -10) * s, c + Vector2(17, 6) * s,
+				c + Vector2(8, 19) * s, c + Vector2(0, 14) * s,
+				c + Vector2(-8, 19) * s, c + Vector2(-17, 6) * s
+			])
+			draw_colored_polygon(cuerpo_p, Color("#5E9A4F"))
+			var cont_p := cuerpo_p.duplicate()
+			cont_p.append(cuerpo_p[0])
+			draw_polyline(cont_p, tinta, 1.8, true)
+			draw_line(c + Vector2(0, -13) * s, c + Vector2(2, -21) * s, tinta, 2.2, true)
+
 		elif "cebolla" in tipo:
 			var bulbo := PackedVector2Array([
 				c + Vector2(0, -24) * s, c + Vector2(5, -14) * s,

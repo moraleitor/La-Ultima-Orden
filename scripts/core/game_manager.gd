@@ -57,6 +57,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		Events.pausa_cambiada.emit(get_tree().paused)
 	elif event.is_action_pressed("reiniciar") and estado == Estado.ESPERANDO:
 		iniciar_intento(false)
+	elif event.is_action_pressed("menu") and estado == Estado.ESPERANDO:
+		get_tree().paused = false
+		Niveles.ir_al_menu()
 
 
 func _empezar_turno() -> void:

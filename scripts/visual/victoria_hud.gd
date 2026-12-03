@@ -28,7 +28,7 @@ func _ready() -> void:
 	_reintento = _crear_texto("Reintento", 16, Color(0.6, 0.58, 0.52), 120.0)
 	_hora.text = "6:00 AM"
 	_subtitulo.text = "Sobreviviste la noche"
-	_reintento.text = "Presiona R para jugar otra vez"
+	_reintento.text = "R: jugar otra vez    M: volver al menú"
 	_ocultar()
 	Events.amanecer_iniciado.connect(_mostrar)
 	Events.intento_iniciado.connect(_ocultar)

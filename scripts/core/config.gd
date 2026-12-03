@@ -57,6 +57,7 @@ func _registrar_acciones() -> void:
 	_accion_tecla("consultar", KEY_SPACE)
 	_accion_tecla("pausa", KEY_ESCAPE)
 	_accion_tecla("reiniciar", KEY_R)
+	_accion_tecla("menu", KEY_M)
 	_accion_mouse("seleccionar", MOUSE_BUTTON_LEFT)
 	_accion_mouse("descartar", MOUSE_BUTTON_RIGHT)
 

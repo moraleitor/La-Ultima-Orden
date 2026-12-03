@@ -79,26 +79,32 @@ func _actualizar_presentacion() -> void:
 	var modelo: PackedScene
 	var escala := 0.52
 
-	match receta:
-		"zanahoria", "zanahoria+zanahoria":
-			modelo = SOPA
-		"papa", "papa+papa":
-			modelo = PAPAS_FRITAS
-			escala = 0.62
-		"cebolla":
-			modelo = ENSALADA
-		"papa+zanahoria":
-			modelo = ESTOFADO
-			escala = 0.40
-		"cebolla+papa":
-			modelo = GUISO
-			escala = 0.36
-		"cebolla+zanahoria":
-			modelo = BROCHETA
-			escala = 0.40
-		"cebolla+cebolla":
-			modelo = ENSALADA_EN_PLATO
-			escala = 0.34
+	# Los platillos extra de cada noche (nivel 2) salen de Niveles; si no hay, se usan los de siempre.
+	var extra := Niveles.receta(receta)
+	if not extra.is_empty():
+		modelo = load("res://assets/modelos/kenney_food-kit/Models/GLB format/%s.glb" % extra[0]) as PackedScene
+		escala = float(extra[1])
+	else:
+		match receta:
+			"zanahoria", "zanahoria+zanahoria":
+				modelo = SOPA
+			"papa", "papa+papa":
+				modelo = PAPAS_FRITAS
+				escala = 0.62
+			"cebolla":
+				modelo = ENSALADA
+			"papa+zanahoria":
+				modelo = ESTOFADO
+				escala = 0.40
+			"cebolla+papa":
+				modelo = GUISO
+				escala = 0.36
+			"cebolla+zanahoria":
+				modelo = BROCHETA
+				escala = 0.40
+			"cebolla+cebolla":
+				modelo = ENSALADA_EN_PLATO
+				escala = 0.34
 
 	if is_instance_valid(_loza):
 		_loza.show()

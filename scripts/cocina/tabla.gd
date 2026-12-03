@@ -242,6 +242,12 @@ func _obtener_color_ingrediente() -> Color:
 		return Color(1.0, 0.45, 0.05)
 	if "cebolla" in nombre_min:
 		return Color(0.947, 0.806, 0.965, 0.373)
+	if "tomate" in nombre_min:
+		return Color(0.85, 0.08, 0.05)
+	if "hongo" in nombre_min:
+		return Color(0.80, 0.70, 0.58)
+	if "pimiento" in nombre_min:
+		return Color(0.10, 0.65, 0.12)
 	return Color(0.776, 0.376, 0.271, 1.0)
 
 
@@ -290,7 +296,15 @@ func _mostrar_ingrediente_picado() -> void:
 		material.albedo_color = Color("#e87c2d")
 		_crear_rodajas_zanahoria(picado, material)
 	else:
-		material.albedo_color = Color("#d9ba81")
+		match nombre:
+			"tomate":
+				material.albedo_color = Color("#c9291c")
+			"hongo":
+				material.albedo_color = Color("#cdb89b")
+			"pimiento":
+				material.albedo_color = Color("#2f9a2b")
+			_:
+				material.albedo_color = Color("#d9ba81")
 		_crear_dados_papa(picado, material)
 
 

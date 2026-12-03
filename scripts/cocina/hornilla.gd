@@ -157,6 +157,12 @@ func _aplicar_color_cocido() -> void:
 			_teñir_ingrediente(Color(0.90, 0.76, 0.98), Color("9b6ba5ff"))
 		"papa":
 			_teñir_ingrediente(Color(1.0, 0.88, 0.65), Color("d7a82eff"))
+		"tomate":
+			_teñir_ingrediente(Color(1.0, 0.75, 0.70), Color("8f1d12ff"))
+		"hongo":
+			_teñir_ingrediente(Color(0.85, 0.72, 0.58), Color("7a5a3aff"))
+		"pimiento":
+			_teñir_ingrediente(Color(0.85, 1.0, 0.75), Color("3f7a1dff"))
 		_:
 			_teñir_ingrediente(Color(1.0, 0.66, 0.35))
 

@@ -39,3 +39,5 @@ signal ingrediente_cortado(posicion: Vector3)
 signal ingrediente_listo(estacion: Node)
 signal ingrediente_quemado(estacion: Node)
 signal ingrediente_descartado
+signal plato_lavado                                      # nivel 2: un plato sucio quedó limpio
+signal platos_limpios_cambio(cantidad: int)               # nivel 2: platos limpios disponibles

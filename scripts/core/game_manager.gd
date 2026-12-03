@@ -35,11 +35,11 @@ func _process(delta: float) -> void:
 	_tiempo_estado += delta
 	match estado:
 		Estado.INTRO:
-			if _tiempo_estado >= Config.INTRO_SEGUNDOS:
+			if _tiempo_estado >= Niveles.intro_segundos():
 				_empezar_turno()
 		Estado.JUGANDO:
 			# El turno dura de 8 PM a 6 AM; sobrevivir hasta las 6 es la victoria.
-			var progreso := clampf(_tiempo_estado / Config.TURNO_SEGUNDOS, 0.0, 1.0)
+			var progreso := clampf(_tiempo_estado / Niveles.turno_segundos(), 0.0, 1.0)
 			Events.reloj_cambio.emit(progreso)
 			if progreso >= 1.0:
 				_amanecer()

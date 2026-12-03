@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 
 
 func _procesar_llegadas() -> void:
-	while siguiente < Config.LLEGADAS.size() and Config.LLEGADAS[siguiente] <= t:
+	while siguiente < Niveles.llegadas().size() and Niveles.llegadas()[siguiente] <= t:
 		if posiciones.find(-1) == -1:
 			return
 
@@ -59,7 +59,7 @@ func _procesar_llegadas() -> void:
 
 
 func _llega_cliente(indice: int) -> void:
-	var plazo := Config.PLAZO_PRIMEROS if indice < Config.CLIENTES_CON_PLAZO_LARGO else Config.PLAZO_RESTO
+	var plazo := Niveles.plazo_primeros() if indice < Niveles.clientes_plazo_largo() else Niveles.plazo_resto()
 	var pos := posiciones.find(-1)
 	if pos == -1:
 		push_warning("No hay posición libre para el cliente %d (revisar M7)" % indice)
@@ -67,13 +67,13 @@ func _llega_cliente(indice: int) -> void:
 	posiciones[pos] = indice
 	pedidos.append({
 		"indice": indice,
-		"ingredientes": Config.PEDIDOS[indice],
+		"ingredientes": Niveles.pedidos()[indice],
 		"llegada": t,
 		"plazo": plazo,
 		"estado": EstadoPedido.ABIERTO,
 		"alerta": false,
 	})
-	Events.cliente_llego.emit(indice, Config.PEDIDOS[indice], pos)
+	Events.cliente_llego.emit(indice, Niveles.pedidos()[indice], pos)
 
 
 func _revisar_vencimientos_y_alertas() -> void:
@@ -136,7 +136,7 @@ func _avanzar_reacciones() -> void:
 
 
 func _revisar_fin() -> void:
-	if siguiente < Config.LLEGADAS.size() or not reacciones.is_empty() or not salidas.is_empty():
+	if siguiente < Niveles.llegadas().size() or not reacciones.is_empty() or not salidas.is_empty():
 		return
 	for p in pedidos:
 		if p.estado == EstadoPedido.ABIERTO:

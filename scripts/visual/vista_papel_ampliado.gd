@@ -85,7 +85,7 @@ func _calcular_posiciones() -> void:
 
 
 func _on_consulta_papel(indice: int, activo: bool) -> void:
-	if not activo or indice < 0 or indice >= Config.PEDIDOS.size():
+	if not activo or indice < 0 or indice >= Niveles.pedidos().size():
 		_consultando = false
 		return
 
@@ -106,7 +106,7 @@ func _on_consulta_papel(indice: int, activo: bool) -> void:
 		for hijo in contenedor.get_children():
 			hijo.queue_free()
 
-		var ingredientes: Array = Config.PEDIDOS[indice]
+		var ingredientes: Array = Niveles.pedidos()[indice]
 		var es_doble := ingredientes.size() > 1
 		for ing in ingredientes:
 			var tarjeta := _crear_tarjeta_ingrediente(str(ing), es_doble)

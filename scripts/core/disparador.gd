@@ -63,10 +63,10 @@ func _cliente_llego(
 		return
 
 	# Utilizar los plazos oficiales del proyecto.
-	var plazo: float = Config.PLAZO_RESTO
+	var plazo: float = Niveles.plazo_resto()
 
-	if indice < Config.CLIENTES_CON_PLAZO_LARGO:
-		plazo = Config.PLAZO_PRIMEROS
+	if indice < Niveles.clientes_plazo_largo():
+		plazo = Niveles.plazo_primeros()
 
 	# Cada cliente guarda sus propias alertas.
 	_pedidos[indice] = {

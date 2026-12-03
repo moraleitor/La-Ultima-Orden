@@ -2,7 +2,16 @@ extends Node3D
 ## Arma los sistemas del núcleo y los conecta con la escena.
 ## Danna: tu escena va como hija de este nodo (o instanciada aquí).
 
+## Noche que representa esta escena. Cada nivel usa sus propios ajustes (ver Niveles).
+@export var nivel: int = 1
+
 @onready var ambiente: AudioStreamPlayer = $Ambiente
+
+
+func _enter_tree() -> void:
+	# Antes de que nazcan los sistemas, para que lean los datos de esta noche.
+	Niveles.seleccionar(nivel)
+
 
 func detener_llanto() -> void:
 	if ambiente.playing:

@@ -92,7 +92,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		consultando = true
 		Events.consulta_papel.emit(seleccionado, true)
-		print("Gabriela: CONSULTANDO pedido ", seleccionado + 1, ": ", Config.PEDIDOS[seleccionado])
+		print("Gabriela: CONSULTANDO pedido ", seleccionado + 1, ": ", Niveles.pedidos()[seleccionado])
 	elif event.is_action_released("consultar"):
 		_finalizar_consulta()
 

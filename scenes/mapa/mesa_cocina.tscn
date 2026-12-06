@@ -4,8 +4,12 @@
 [ext_resource type="AudioStream" uid="uid://crjn24kx0nfa2" path="res://Audios/cortar comida/cortando_comida.mp3" id="19_gv1js"]
 [ext_resource type="Script" uid="uid://dcy6xvqrt5kud" path="res://scripts/visual/indicador_hornilla.gd" id="20_0hoep"]
 [ext_resource type="AudioStream" uid="uid://i4wg4y3lei1t" path="res://Audios/a cocinar/Food_sizzling_5.mp3" id="23_vd7f6"]
+[ext_resource type="AudioStream" uid="uid://oo07jk07a12x" path="res://Audios/comida quemada/cocinando_quemado2.mp3" id="24_2skjw"]
 [ext_resource type="Script" uid="uid://b7la8cmrpwdq" path="res://scenes/mapa/sonido_cocina.gd" id="24_065uo"]
+[ext_resource type="Script" uid="uid://da3ykofad1uet" path="res://scenes/mapa/sonido_quemado.gd" id="25_smo11"]
+[ext_resource type="AudioStream" uid="uid://c3duefu51e7qg" path="res://Audios/Sonido Emplatado/Restaurant Service Bell Sound 🔔🍽️ 2.mp3" id="28_ytns3"]
 [ext_resource type="AudioStream" uid="uid://j6fk6pgxx330" path="res://Audios/tomar comida/SonidoAgarrar_Optimizado.mp3" id="29_065uo"]
+[ext_resource type="Script" uid="uid://vxhhcl0h4qx0" path="res://scenes/mapa/sonido_emplatado.gd" id="29_h70gf"]
 [ext_resource type="Script" uid="uid://c11rkpp43e3hh" path="res://scenes/mapa/sonido_agarrar.gd" id="30_2skjw"]
 [ext_resource type="Texture2D" uid="uid://4p55c7lmw66s" path="res://assets/modelos/SBS_-_Tiny_Texture_Pack_2_-_512x512/512x512/Wood/Wood_13-512x512.png" id="e1"]
 [ext_resource type="Texture2D" uid="uid://xg1qtbeb6cct" path="res://assets/modelos/SBS_-_Tiny_Texture_Pack_2_-_512x512/512x512/Metal/Metal_17-512x512.png" id="e2"]
@@ -15,8 +19,12 @@
 [ext_resource type="PackedScene" path="res://scenes/ingredientes/papa.tscn" id="e6"]
 [ext_resource type="Script" uid="uid://bmrk0j4lt7uw4" path="res://scripts/cocina/fuente_ingredientes.gd" id="e7"]
 [ext_resource type="PackedScene" uid="uid://buv1ql8hc6qmi" path="res://assets/modelos/kenney_food-kit/Models/GLB format/bowl.glb" id="e8"]
+<<<<<<< Updated upstream
 [ext_resource type="PackedScene" uid="uid://s253i5q6r37p" path="res://assets/modelos/kenney_food-kit/Models/GLB format/beet.glb" id="e9"]
 [ext_resource type="Script" uid="uid://bj36p3m1oqard" path="res://scripts/visual/tinte.gd" id="e10"]
+=======
+[ext_resource type="PackedScene" uid="uid://vqonwgfrsfu4" path="res://assets/modelos/papa/papa.glb" id="e9"]
+>>>>>>> Stashed changes
 [ext_resource type="PackedScene" path="res://scenes/ingredientes/zanahoria.tscn" id="e11"]
 [ext_resource type="PackedScene" uid="uid://dljnhs4q7ak40" path="res://assets/modelos/kenney_food-kit/Models/GLB format/carrot.glb" id="e12"]
 [ext_resource type="PackedScene" path="res://scenes/ingredientes/cebolla.tscn" id="e13"]
@@ -331,8 +339,13 @@ script = ExtResource("20_0hoep")
 
 [node name="SonidoCocina" type="AudioStreamPlayer" parent="Hornilla" unique_id=483735115]
 stream = ExtResource("23_vd7f6")
-volume_db = -20.0
+volume_db = -10.0
 script = ExtResource("24_065uo")
+
+[node name="SonidoQuemado" type="AudioStreamPlayer" parent="Hornilla" unique_id=1105371040]
+stream = ExtResource("24_2skjw")
+volume_db = -8.0
+script = ExtResource("25_smo11")
 
 [node name="Plato" type="Node3D" parent="." unique_id=1811890057 groups=["plato"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.9, 0.2)
@@ -346,6 +359,10 @@ transform = Transform3D(0.06, 0, 0, 0, 0.06, 0, 0, 0, 0.06, 0, 0.015, 0)
 [node name="Forma" type="CollisionShape3D" parent="Plato/Colision" unique_id=1354293272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 shape = SubResource("h19")
+
+[node name="SonidoEmplatado" type="AudioStreamPlayer" parent="Plato" unique_id=1212459443]
+stream = ExtResource("28_ytns3")
+script = ExtResource("29_h70gf")
 
 [node name="Papel1" type="Node3D" parent="." unique_id=1986671381 groups=["papel"]]
 transform = Transform3D(1, 0, 0, 0, 0.309, 0.9511, 0, -0.9511, 0.309, -1.35, 0.95, -0.38)
@@ -416,7 +433,7 @@ script = ExtResource("e23")
 
 [node name="SonidoAgarrar" type="AudioStreamPlayer" parent="DragController" unique_id=2142086133]
 stream = ExtResource("29_065uo")
-volume_db = -30.0
+volume_db = -20.0
 script = ExtResource("30_2skjw")
 
 [node name="SelectorPapel" type="Node" parent="." unique_id=136471013]

@@ -11,12 +11,14 @@
 [ext_resource type="Script" uid="uid://bxjvwpqnebgdp" path="res://scenes/sonido_cliente.gd" id="18_0ld40"]
 [ext_resource type="AudioStream" uid="uid://b4ay3c505rdx1" path="res://Audios/insatisfacción_cliente/AudioMounstro_serDeOtroMundo2(3).mp3" id="19_0ld40"]
 [ext_resource type="Script" uid="uid://c7qbl2imh0ww0" path="res://scenes/sonido_insatisfaccion.gd" id="20_gqmmt"]
+[ext_resource type="Script" uid="uid://ccaubmkns8888" path="res://scripts/visual/avisos_hud.gd" id="avisos1"]
 [ext_resource type="Script" uid="uid://biww58kaeum8x" path="res://scripts/core/main.gd" id="e1"]
 [ext_resource type="PackedScene" uid="uid://cyqy51ns77f1" path="res://scenes/mapa/mapa.tscn" id="e2"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="e3"]
 [ext_resource type="PackedScene" path="res://scenes/cliente/cliente.tscn" id="e4"]
-[ext_resource type="PackedScene" path="res://scenes/screamer/screamer.tscn" id="e5"]
+[ext_resource type="PackedScene" uid="uid://b68s3rcga3abj" path="res://scenes/screamer/screamer.tscn" id="e5"]
 [ext_resource type="PackedScene" path="res://scenes/zonas/luces_clientes.tscn" id="e6"]
+[ext_resource type="Script" uid="uid://c2t587a7cwxbq" path="res://scripts/visual/menu_pausa.gd" id="pausa1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/reloj_hud.tscn" id="reloj1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/victoria_hud.tscn" id="victoria1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/vidas_hud.tscn" id="vidas1"]
@@ -61,6 +63,15 @@ script = ExtResource("7_o6xl0")
 
 [node name="VictoriaHud" parent="." unique_id=211625730 instance=ExtResource("victoria1")]
 
+<<<<<<< Updated upstream
+=======
+[node name="AvisosHud" type="CanvasLayer" parent="." unique_id=1642045840]
+script = ExtResource("avisos1")
+
+[node name="MenuPausa" type="CanvasLayer" parent="." unique_id=1146943320]
+script = ExtResource("pausa1")
+
+>>>>>>> Stashed changes
 [node name="UI" type="CanvasLayer" parent="." unique_id=108869114]
 
 [node name="TinteAlerta" type="ColorRect" parent="UI" unique_id=108796680]
@@ -189,7 +200,7 @@ retraso_segundos = 1.5
 
 [node name="SonidoCliente" type="AudioStreamPlayer" parent="." unique_id=2130316956]
 stream = ExtResource("17_dp3eg")
-volume_db = 6.0
+volume_db = 4.0
 script = ExtResource("18_0ld40")
 
 [node name="SonidoInsatisfaccion" type="AudioStreamPlayer" parent="." unique_id=24679787]

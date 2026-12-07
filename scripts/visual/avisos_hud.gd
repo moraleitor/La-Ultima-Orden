@@ -20,7 +20,7 @@ var _fuente: Font
 var _drag: DragController
 var _guia_t := -1.0              # segundos desde que empezó la guía de controles; -1 = ya pasó
 var _turno_t := -1.0
-const GUIA_TRAS_INTRO := 8.0
+const GUIA_TRAS_INTRO := 0.8      # la guía se va (con fundido) justo cuando llega el primer cliente
 
 
 func _ready() -> void:
@@ -43,7 +43,7 @@ func _ready() -> void:
 			(n as Label3D).visible = false
 	Events.platos_limpios_cambio.connect(func(n: int) -> void: _platos = n)
 	_drag = get_tree().root.find_child("DragController", true, false) as DragController
-	# La guía de controles se muestra en la intro de cada noche y unos segundos después.
+	# La guía de controles se muestra solo durante la introducción, antes del primer cliente.
 	_guia_t = 0.0
 	Events.turno_iniciado.connect(func() -> void: _turno_t = 0.0)
 
@@ -192,8 +192,8 @@ func _dibujar_guia() -> void:
 	var alto := 34.0 + lineas.size() * fila
 	var ancho := 238.0
 	var alfa := 1.0
-	if _turno_t > GUIA_TRAS_INTRO - 1.5:
-		alfa = clampf((GUIA_TRAS_INTRO - _turno_t) / 1.5, 0.0, 1.0)
+	if _turno_t >= 0.0:
+		alfa = clampf(1.0 - _turno_t / GUIA_TRAS_INTRO, 0.0, 1.0)
 	var caja := Rect2(8.0, (_lienzo.size.y - alto) * 0.5 + 6.0, ancho, alto)
 	_lienzo.draw_rect(caja, Color(0.03, 0.03, 0.035, 0.85 * alfa))
 	_lienzo.draw_rect(caja, Color(TINTA, 0.35 * alfa), false, 1.0)

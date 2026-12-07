@@ -56,6 +56,8 @@ func _ready() -> void:
 func _registrar_acciones() -> void:
 	_accion_tecla("consultar", KEY_SPACE)
 	_accion_tecla("pausa", KEY_ESCAPE)
+	# project.godot ya trae "pausa" con la tecla P: aquí se le suma Esc.
+	_sumar_tecla("pausa", KEY_ESCAPE)
 	_accion_tecla("reiniciar", KEY_R)
 	_accion_tecla("menu", KEY_M)
 	_accion_tecla("mover_izquierda", KEY_A)
@@ -71,6 +73,17 @@ func _accion_tecla(nombre: String, tecla: Key) -> void:
 	var ev := InputEventKey.new()
 	ev.physical_keycode = tecla
 	InputMap.action_add_event(nombre, ev)
+
+
+func _sumar_tecla(nombre: String, tecla: Key) -> void:
+	if not InputMap.has_action(nombre):
+		return
+	for ev in InputMap.action_get_events(nombre):
+		if ev is InputEventKey and (ev as InputEventKey).physical_keycode == tecla:
+			return
+	var nuevo := InputEventKey.new()
+	nuevo.physical_keycode = tecla
+	InputMap.action_add_event(nombre, nuevo)
 
 
 func _accion_mouse(nombre: String, boton: MouseButton) -> void:

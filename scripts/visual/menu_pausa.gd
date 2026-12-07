@@ -5,7 +5,7 @@ extends CanvasLayer
 
 const COLOR_HUESO := Color(0.88, 0.84, 0.72)
 const COLOR_SANGRE := Color(0.62, 0.05, 0.07)
-const OPCIONES := ["SEGUIR", "REINICIAR LA NOCHE", "MENÚ PRINCIPAL"]
+const OPCIONES := ["SEGUIR", "AUDIO", "MENÚ PRINCIPAL", "SALIR DEL JUEGO"]
 const ANCHO := 300.0
 const ALTO_OPCION := 40.0
 
@@ -15,6 +15,7 @@ var _filas: Array[Rect2] = []
 var _t := 0.0
 var _gotas: Array[Vector3] = []     # x posición, y largo, z velocidad
 var _saliendo := false
+var _audio: PanelAudio
 
 
 func _ready() -> void:
@@ -31,6 +32,8 @@ func _ready() -> void:
 	rng.seed = 7
 	for i in 14:
 		_gotas.append(Vector3(rng.randf(), rng.randf_range(20.0, 110.0), rng.randf_range(0.15, 0.5)))
+	_audio = PanelAudio.new()
+	add_child(_audio)
 	Events.pausa_cambiada.connect(_on_pausa)
 
 
@@ -38,6 +41,7 @@ func _on_pausa(en_pausa: bool) -> void:
 	if en_pausa:
 		_seleccion = 0
 		_saliendo = false
+		_audio.visible = false
 		visible = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
@@ -53,7 +57,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not visible or _saliendo or not (event is InputEventKey and event.pressed):
+	if not visible or _saliendo or _audio.visible or not (event is InputEventKey and event.pressed):
 		return
 	match event.keycode:
 		KEY_W, KEY_UP:
@@ -65,7 +69,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _on_gui_input(event: InputEvent) -> void:
-	if _saliendo:
+	if _saliendo or _audio.visible:
 		return
 	if event is InputEventMouseMotion:
 		for i in _filas.size():
@@ -85,13 +89,13 @@ func _elegir() -> void:
 			get_tree().paused = false
 			Events.pausa_cambiada.emit(false)
 		1:
-			_saliendo = true
-			get_tree().paused = false
-			Niveles.ir_a(Niveles.nivel)
+			_audio.abrir()
 		2:
 			_saliendo = true
 			get_tree().paused = false
 			Niveles.ir_al_menu()
+		3:
+			get_tree().quit()
 
 
 func _dibujar() -> void:
@@ -117,7 +121,7 @@ func _dibujar() -> void:
 	var titulo := "PAUSA"
 	var ts := 40
 	var ancho := fuente.get_string_size(titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x
-	var pos := Vector2((tam.x - ancho) * 0.5, tam.y * 0.5 - 100.0)
+	var pos := Vector2((tam.x - ancho) * 0.5, tam.y * 0.5 - 112.0)
 	_lienzo.draw_string(fuente, pos + Vector2(2, 2), titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(0, 0, 0, 0.9))
 	_lienzo.draw_string(fuente, pos, titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, COLOR_SANGRE * Color(1, 1, 1, parpadeo))
 	var sub := "la noche espera"
@@ -127,7 +131,7 @@ func _dibujar() -> void:
 
 	# Opciones.
 	_filas.clear()
-	var y0 := tam.y * 0.5 - 40.0
+	var y0 := tam.y * 0.5 - 52.0
 	for i in OPCIONES.size():
 		var r := Rect2((tam.x - ANCHO) * 0.5, y0 + i * (ALTO_OPCION + 10.0), ANCHO, ALTO_OPCION)
 		_filas.append(r)

@@ -18,6 +18,7 @@ var _mensaje := ""
 var _mensaje_t := 0.0
 var _sacudida := 0.0
 var _entrando := false
+var _audio: PanelAudio
 var _fundido := 1.0               # 1 = negro, entra de la oscuridad
 
 
@@ -32,6 +33,8 @@ func _ready() -> void:
 		if Niveles.desbloqueado(i + 1):
 			_seleccion = i
 	resized.connect(_calcular_tarjetas)
+	_audio = PanelAudio.new()
+	add_child(_audio)
 
 
 func _calcular_tarjetas() -> void:
@@ -57,7 +60,7 @@ func _process(delta: float) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if _entrando:
+	if _entrando or _audio.visible:
 		return
 	if event is InputEventMouseMotion:
 		for i in _tarjetas.size():
@@ -71,9 +74,11 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if _entrando or not (event is InputEventKey and event.pressed):
+	if _entrando or _audio.visible or not (event is InputEventKey and event.pressed):
 		return
 	match event.keycode:
+		KEY_V:
+			_audio.abrir()
 		KEY_A, KEY_LEFT:
 			_seleccion = maxi(_seleccion - 1, 0)
 		KEY_D, KEY_RIGHT:
@@ -116,8 +121,13 @@ func _draw() -> void:
 		_dibujar_tarjeta(i)
 
 	if _mensaje_t > 0.0:
-		_texto_centrado(_mensaje, size.y - 58.0, 11, Color(0.75, 0.12, 0.12, minf(_mensaje_t, 1.0)))
-	_texto_centrado("A / D o clic para elegir  ·  Enter para empezar  ·  Esc para salir", size.y - 24.0, 9, Color(COLOR_HUESO, 0.35))
+		_texto_centrado(_mensaje, size.y - 72.0, 11, Color(0.75, 0.12, 0.12, minf(_mensaje_t, 1.0)))
+	# Instrucción grande para empezar, que no quede duda de qué tecla usar.
+	var pulso := 0.55 + 0.45 * absf(sin(_t * 2.2))
+	var n_sel := _seleccion + 1
+	if Niveles.desbloqueado(n_sel):
+		_texto_centrado("PRESIONA ENTER PARA EMPEZAR", size.y - 50.0, 15, Color(COLOR_HUESO, pulso))
+	_texto_centrado("A / D o clic: elegir noche   ·   Enter: empezar   ·   V: audio   ·   Esc: salir", size.y - 22.0, 10, Color(COLOR_HUESO, 0.55))
 
 	if _fundido > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, _fundido))

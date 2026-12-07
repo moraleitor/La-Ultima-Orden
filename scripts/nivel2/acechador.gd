@@ -42,11 +42,16 @@ var _t := 0.0
 var _tween: Tween
 var _camara: Camera3D
 var _rojo: ColorRect
+var _mirando := false
+var _intensidad := 0.0           # 0 a 1: cuánto se nota que lo estás mirando
+var _vineta: Control
+var _latido: AudioStreamPlayer
 
 
 func _ready() -> void:
 	_rng.randomize()
 	_construir_modelo()
+	_construir_pistas()
 	_ocultar()
 	Events.turno_iniciado.connect(_on_turno)
 	Events.intento_iniciado.connect(_on_intento)
@@ -78,6 +83,7 @@ func _on_fin() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_actualizar_pistas(delta)
 	if _jugando_susto:
 		return
 	if not activo or get_tree().paused:
@@ -96,7 +102,8 @@ func _process(delta: float) -> void:
 		_espera = _rng.randf_range(ENTRE_APARICIONES.x, ENTRE_APARICIONES.y)
 		return
 
-	if _lo_estoy_mirando():
+	_mirando = _lo_estoy_mirando()
+	if _mirando:
 		_sin_mirar = 0.0
 		tiempo_mirando += delta
 		if tiempo_mirando >= SEGUNDOS_MIRADA:
@@ -151,6 +158,7 @@ func _mirar_a(punto: Vector3) -> void:
 
 func _ocultar() -> void:
 	presente = false
+	_mirando = false
 	tiempo_mirando = 0.0
 	_sin_mirar = 0.0
 	if _cuerpo != null:
@@ -165,7 +173,7 @@ func _animar(delta: float) -> void:
 	for i in _patas.size():
 		var base := float(i) * 1.3
 		_patas[i].rotation.z = sin(_t * 9.0 + base) * 0.12 * (1.0 if i % 2 == 0 else -1.0)
-	var brillo := 2.4 + sin(_t * 5.0) * 0.8
+	var brillo := (2.4 if not _mirando else 5.5) + sin(_t * (5.0 if not _mirando else 14.0)) * 0.8
 	for o in _ojos:
 		(o.material_override as StandardMaterial3D).emission_energy_multiplier = brillo
 
@@ -337,3 +345,55 @@ func _construir_modelo() -> void:
 			mp.rotation.z = lado * deg_to_rad(-62.0)
 			p.add_child(mp)
 			_patas.append(p)
+
+
+# Pistas para saber si lo estás mirando: latido que se acelera, bordes rojos que se cierran
+# y ojos más brillantes. No se muestra ningún contador ni aviso cuando no lo miras.
+func _construir_pistas() -> void:
+	var capa := CanvasLayer.new()
+	capa.layer = 5
+	add_child(capa)
+	_vineta = Control.new()
+	_vineta.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_vineta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vineta.draw.connect(_dibujar_vineta)
+	capa.add_child(_vineta)
+	var ruta := "res://Audios/acechador/latido.wav"
+	if ResourceLoader.exists(ruta):
+		var wav := load(ruta) as AudioStreamWAV
+		if wav != null:
+			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			wav.loop_end = wav.data.size() / 2
+			_latido = AudioStreamPlayer.new()
+			_latido.name = "LatidoAcechador"
+			_latido.stream = wav
+			_latido.volume_db = -40.0
+			add_child(_latido)
+
+
+func _actualizar_pistas(delta: float) -> void:
+	var objetivo := 0.0
+	if _mirando and presente and not _jugando_susto:
+		objetivo = 0.3 + 0.7 * clampf(tiempo_mirando / SEGUNDOS_MIRADA, 0.0, 1.0)
+	_intensidad = move_toward(_intensidad, objetivo, delta * (1.6 if objetivo > _intensidad else 0.9))
+	_vineta.queue_redraw()
+	if _latido != null:
+		if _intensidad > 0.02:
+			if not _latido.playing:
+				_latido.play()
+			_latido.volume_db = lerpf(-26.0, -2.0, _intensidad)
+			_latido.pitch_scale = 0.9 + 0.9 * _intensidad
+		elif _latido.playing:
+			_latido.stop()
+
+
+func _dibujar_vineta() -> void:
+	if _intensidad <= 0.01:
+		return
+	var tam := _vineta.size
+	# Latido: el borde "respira" al ritmo del corazón.
+	var pulso := 0.75 + 0.25 * maxf(0.0, sin(_t * (6.0 + 6.0 * _intensidad)))
+	for i in 8:
+		var grosor := tam.y * 0.045 * (1.0 + i * 0.5)
+		var a := 0.11 * _intensidad * pulso * (1.0 - float(i) / 9.0)
+		_vineta.draw_rect(Rect2(Vector2.ZERO, tam).grow(-i * 14.0), Color(0.55, 0.0, 0.02, a), false, grosor)

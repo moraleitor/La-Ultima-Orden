@@ -24,6 +24,7 @@ config/icon="res://icon.svg"
 Config="*res://scripts/core/config.gd"
 Events="*res://scripts/core/events.gd"
 Niveles="*res://scripts/core/niveles.gd"
+Ajustes="*res://scripts/core/ajustes.gd"
 
 [display]
 

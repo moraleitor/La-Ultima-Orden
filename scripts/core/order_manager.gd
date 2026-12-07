@@ -59,7 +59,7 @@ func _procesar_llegadas() -> void:
 
 
 func _llega_cliente(indice: int) -> void:
-	var plazo := Niveles.plazo_primeros() if indice < Niveles.clientes_plazo_largo() else Niveles.plazo_resto()
+	var plazo := Niveles.plazo_para(indice)
 	var pos := posiciones.find(-1)
 	if pos == -1:
 		push_warning("No hay posición libre para el cliente %d (revisar M7)" % indice)

@@ -4,16 +4,17 @@ extends Node3D
 
 const TEXTURA_BRAZOS := preload("res://assets/modelos/fps arms/new_diff.png")
 const SENSIBILIDAD := 0.0025
-const YAW_MAX := deg_to_rad(60.0)
-const PITCH_MIN := deg_to_rad(-75.0)
-const PITCH_MAX := deg_to_rad(25.0)
+# Giro amplio para alcanzar los ingredientes de los extremos y los clientes sin quedarse corto.
+const YAW_MAX := deg_to_rad(88.0)
+const PITCH_MIN := deg_to_rad(-85.0)
+const PITCH_MAX := deg_to_rad(40.0)
 const ALCANCE := 4.0          # m del rayo del clic
 const CURVA_DEDOS := 1.2      # rad que se cierra cada articulación
 const EJE_CURVA := Vector3.RIGHT
 
-# Nivel 2: el jugador se desliza a los lados con A y D. En el nivel 1 queda apagado.
-@export var movimiento_lateral := false
-@export var limite_lateral := 1.4
+# El jugador se desliza a los lados con A y D. En la noche 1 es poco (0,6 m); la noche 2 lo amplía.
+@export var movimiento_lateral := true
+@export var limite_lateral := 0.6
 @export var velocidad_lateral := 2.4
 
 @onready var camara: Camera3D = $Camara

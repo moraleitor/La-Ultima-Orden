@@ -11,11 +11,31 @@ var lavando := false
 var _sonido: AudioStreamPlayer
 var _agua: MeshInstance3D
 var _espuma: GPUParticles3D
+var guia := 0                  # 0 nada, 1 llevas un plato sucio, 2 además estás apuntando aquí
+var _marco: Array[MeshInstance3D] = []
+var _mat_marco: StandardMaterial3D
+var _brillo := 0.0
 
 
 func _ready() -> void:
 	_construir()
 	Events.intento_iniciado.connect(reiniciar)
+
+
+func _process(delta: float) -> void:
+	# El marco brilla cuando llevas un plato sucio y más fuerte si apuntas al fregadero.
+	var objetivo := 0.0
+	if guia == 1:
+		objetivo = 0.35 + 0.2 * sin(Time.get_ticks_msec() * 0.006)
+	elif guia == 2:
+		objetivo = 1.0
+	elif tiene_plato() and not lavando:
+		objetivo = 0.25 + 0.15 * sin(Time.get_ticks_msec() * 0.005)
+	_brillo = move_toward(_brillo, objetivo, delta * 4.0)
+	_mat_marco.albedo_color.a = _brillo * 0.9
+	_mat_marco.emission_energy_multiplier = 0.5 + _brillo * 3.0
+	for m in _marco:
+		m.visible = _brillo > 0.02
 
 
 func tiene_plato() -> bool:
@@ -138,6 +158,24 @@ func _construir() -> void:
 	boca.mesh = pico
 	boca.position = Vector3(0.0, 0.26, -0.12)
 	add_child(boca)
+
+	# Marco luminoso alrededor del cuenco: guía para soltar y lavar.
+	_mat_marco = StandardMaterial3D.new()
+	_mat_marco.albedo_color = Color(0.45, 0.85, 0.95, 0.0)
+	_mat_marco.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat_marco.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_marco.emission_enabled = true
+	_mat_marco.emission = Color(0.4, 0.85, 0.95)
+	for lado in [Vector3(0.0, 0.0, 0.3), Vector3(0.0, 0.0, -0.3), Vector3(0.4, 0.0, 0.0), Vector3(-0.4, 0.0, 0.0)]:
+		var tira := BoxMesh.new()
+		tira.size = Vector3(0.82 if lado.z != 0.0 else 0.022, 0.012, 0.022 if lado.z != 0.0 else 0.62)
+		tira.material = _mat_marco
+		var mt := MeshInstance3D.new()
+		mt.mesh = tira
+		mt.position = lado + Vector3(0.0, 0.215, 0.0)
+		mt.visible = false
+		add_child(mt)
+		_marco.append(mt)
 
 	# Espuma al lavar.
 	var mat_e := StandardMaterial3D.new()

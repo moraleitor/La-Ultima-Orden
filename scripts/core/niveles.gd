@@ -7,6 +7,8 @@ extends Node
 const ARCHIVO := "user://progreso.cfg"
 const MENU := "res://scenes/ui/menu_niveles.tscn"
 
+const PACIENCIA_EXTRA_DOBLE := 15.0
+
 var nivel := 1                      # noche que se está jugando
 var completados: Dictionary = {}    # nivel -> true cuando se ganó esa noche
 var derrota_por_acechador := false  # el mini espanto del nivel 2 causó la derrota
@@ -101,6 +103,20 @@ func plazo_resto() -> float:
 
 func clientes_plazo_largo() -> int:
 	return datos().clientes_plazo_largo
+
+
+# Segundos extra de paciencia para un cliente que pide dos o más ingredientes.
+func paciencia_extra_doble() -> float:
+	return datos().get("paciencia_extra_doble", PACIENCIA_EXTRA_DOBLE)
+
+
+# Plazo total del cliente: el de su turno de llegada más la paciencia extra si pidió varias cosas.
+func plazo_para(indice: int) -> float:
+	var base := plazo_primeros() if indice < clientes_plazo_largo() else plazo_resto()
+	var lista: Array = pedidos()[indice]
+	if lista.size() >= 2:
+		base += paciencia_extra_doble()
+	return base
 
 func receta(clave: String) -> Array:
 	return datos().recetas.get(clave, [])

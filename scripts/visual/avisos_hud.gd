@@ -17,6 +17,10 @@ var _hornilla: Hornilla
 var _fregadero: Fregadero
 var _platos := -1
 var _fuente: Font
+var _drag: DragController
+var _guia_t := -1.0              # segundos desde que empezó la guía de controles; -1 = ya pasó
+var _turno_t := -1.0
+const GUIA_TRAS_INTRO := 8.0
 
 
 func _ready() -> void:
@@ -38,9 +42,20 @@ func _ready() -> void:
 			n.set_process(false)
 			(n as Label3D).visible = false
 	Events.platos_limpios_cambio.connect(func(n: int) -> void: _platos = n)
+	_drag = get_tree().root.find_child("DragController", true, false) as DragController
+	# La guía de controles se muestra en la intro de cada noche y unos segundos después.
+	_guia_t = 0.0
+	Events.turno_iniciado.connect(func() -> void: _turno_t = 0.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _guia_t >= 0.0:
+		_guia_t += delta
+	if _turno_t >= 0.0:
+		_turno_t += delta
+		if _turno_t > GUIA_TRAS_INTRO:
+			_guia_t = -1.0
+			_turno_t = -1.0
 	_lienzo.queue_redraw()
 
 
@@ -51,6 +66,17 @@ func _dibujar() -> void:
 	for a in avisos:
 		_dibujar_aviso(Vector2(centro.x - ANCHO * 0.5, y), a)
 		y += SEPARACION
+
+	_dibujar_mira(centro)
+	if get_tree().paused:
+		pass
+	elif _guia_t >= 0.0:
+		_dibujar_guia()
+	else:
+		_lienzo.draw_string(
+			_fuente, Vector2(_lienzo.size.x - 250.0, _lienzo.size.y - 22.0),
+			"Esc: pausa    Espacio: ver pedido", HORIZONTAL_ALIGNMENT_RIGHT, 226.0, 11, Color(TINTA, 0.4)
+		)
 
 	# Platos limpios del nivel 2, siempre en una esquina baja.
 	if _platos >= 0 and _fregadero != null:
@@ -114,3 +140,66 @@ func _dibujar_aviso(origen: Vector2, a: Dictionary) -> void:
 	_lienzo.draw_rect(barra, Color(0.12, 0.12, 0.13, 1.0))
 	_lienzo.draw_rect(Rect2(barra.position, Vector2(ANCHO * valor, ALTO_BARRA)), a["color"])
 	_lienzo.draw_rect(barra, Color(0, 0, 0, 0.8), false, 1.0)
+
+
+# Mira del centro: un punto que se agranda cuando apuntas a algo con lo que se puede interactuar.
+func _dibujar_mira(centro: Vector2) -> void:
+	var interactivo := false
+	var mensaje := ""
+	if _drag != null and is_instance_valid(_drag):
+		var f: Fregadero = _drag.fregadero
+		var objetivo = _drag.estacion_apuntada()
+		interactivo = objetivo != null
+		if _drag.arrastrando_sucio != null:
+			interactivo = _drag.apunta_al_fregadero()
+			mensaje = "SUELTA EL PLATO AQUÍ" if interactivo else "LLEVA EL PLATO AL FREGADERO"
+		elif f != null and f.tiene_plato() and _drag.apunta_al_fregadero():
+			interactivo = true
+			if not f.lavando and f.progreso < 1.0:
+				mensaje = "MANTÉN EL CLIC PARA LAVAR"
+		elif objetivo is PlatoSucio:
+			mensaje = "CLIC: AGARRAR EL PLATO SUCIO"
+	var col := Color(1.0, 0.85, 0.5, 0.95) if interactivo else Color(TINTA, 0.45)
+	_lienzo.draw_circle(centro, 2.2, col)
+	if interactivo:
+		_lienzo.draw_arc(centro, 9.0 + sin(Time.get_ticks_msec() * 0.008) * 1.2, 0.0, TAU, 24, col, 1.6, true)
+	if mensaje != "":
+		var ancho := _fuente.get_string_size(mensaje, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var pos := Vector2(centro.x - ancho * 0.5, centro.y - 26.0)
+		_lienzo.draw_string(_fuente, pos + Vector2(1, 1), mensaje, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.9))
+		_lienzo.draw_string(_fuente, pos, mensaje, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
+
+
+# Tarjeta con los controles, para que nadie se quede sin saber qué botón usar al empezar.
+# Va pegada a la izquierda y angosta para no tapar la mira ni la mesa.
+func _dibujar_guia() -> void:
+	var lineas: Array = [
+		["MOUSE", "mirar alrededor"],
+		["A / D", "moverte a los lados"],
+		["CLIC IZQ. (mantén)", "agarrar y arrastrar"],
+		["EN LA TABLA", "mantén el clic: cortar"],
+		["EN LA HORNILLA", "suelta lo cortado: cocina"],
+		["EN EL PLATO", "suelta lo cocinado"],
+		["AL CLIENTE", "suelta el plato sobre él"],
+		["CLIC DERECHO", "tirar lo que apuntas"],
+		["CLIC EN UN PAPEL", "elegir el pedido"],
+		["ESPACIO (mantén)", "pedido ampliado"],
+		["ESC", "pausa y salir"],
+	]
+	if Niveles.nivel == 2:
+		lineas.insert(8, ["FREGADERO", "plato sucio: suelta y mantén clic"])
+	var fila := 13.5
+	var alto := 34.0 + lineas.size() * fila
+	var ancho := 238.0
+	var alfa := 1.0
+	if _turno_t > GUIA_TRAS_INTRO - 1.5:
+		alfa = clampf((GUIA_TRAS_INTRO - _turno_t) / 1.5, 0.0, 1.0)
+	var caja := Rect2(8.0, (_lienzo.size.y - alto) * 0.5 + 6.0, ancho, alto)
+	_lienzo.draw_rect(caja, Color(0.03, 0.03, 0.035, 0.85 * alfa))
+	_lienzo.draw_rect(caja, Color(TINTA, 0.35 * alfa), false, 1.0)
+	_lienzo.draw_string(_fuente, caja.position + Vector2(10, 17), "CONTROLES", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.78, 0.12, 0.12, alfa))
+	var y := caja.position.y + 33.0
+	for l in lineas:
+		_lienzo.draw_string(_fuente, Vector2(caja.position.x + 10.0, y), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1.0, 0.85, 0.5, alfa))
+		_lienzo.draw_string(_fuente, Vector2(caja.position.x + 92.0, y), l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(TINTA, alfa))
+		y += fila

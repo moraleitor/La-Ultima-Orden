@@ -56,6 +56,7 @@ func _physics_process(_delta: float) -> void:
 			- camara.global_transform.basis.y * 0.15
 		)
 
+	_actualizar_guia_fregadero()
 	_atender_lavado(_delta)
 
 	# Consultar un papel detiene solo las manipulaciones, no los relojes.
@@ -285,12 +286,39 @@ func _soltar_sucio() -> void:
 	arrastrando_sucio = null
 	if sucio == null or not is_instance_valid(sucio):
 		return
-	var destino := estacion_apuntada()
-	if fregadero != null and destino == fregadero and fregadero.recibir(sucio):
+	if fregadero != null and apunta_al_fregadero() and fregadero.recibir(sucio):
 		return
 	# En cualquier otro lugar vuelve a la mesa, donde la dejó el cliente.
 	sucio.reparent(get_parent(), false)
 	sucio.position = _origen_sucio
+
+
+# Apuntar al fregadero es más permisivo que a las demás estaciones: vale el rayo directo
+# o que la mira pase a menos de 0,5 m del cuenco (mejor puntería con el plato en la mano).
+func apunta_al_fregadero() -> bool:
+	if fregadero == null or camara == null:
+		return false
+	if estacion_apuntada() == fregadero:
+		return true
+	var centro := fregadero.global_position + Vector3(0.0, 0.12, 0.0)
+	var origen := camara.global_position
+	var dir := -camara.global_transform.basis.z
+	var v := centro - origen
+	var t := v.dot(dir)
+	if t <= 0.0 or t > 5.0:
+		return false
+	return (v - dir * t).length() < 0.5
+
+
+func _actualizar_guia_fregadero() -> void:
+	if fregadero == null:
+		return
+	if arrastrando_sucio != null:
+		fregadero.guia = 2 if apunta_al_fregadero() else 1
+	elif fregadero.tiene_plato() and apunta_al_fregadero():
+		fregadero.guia = 2
+	else:
+		fregadero.guia = 0
 
 
 func _atender_lavado(delta: float) -> void:
@@ -299,7 +327,7 @@ func _atender_lavado(delta: float) -> void:
 	if (
 		fregadero.tiene_plato() and arrastrando == null and not arrastrando_plato
 		and arrastrando_sucio == null and Input.is_action_pressed("seleccionar")
-		and estacion_apuntada() == fregadero
+		and apunta_al_fregadero()
 	):
 		fregadero.frotar(delta)
 	else:

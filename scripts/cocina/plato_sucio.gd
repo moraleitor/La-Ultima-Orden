@@ -39,7 +39,7 @@ func _ready() -> void:
 	var cuerpo := StaticBody3D.new()
 	var forma := CollisionShape3D.new()
 	var caja := BoxShape3D.new()
-	caja.size = Vector3(0.36, 0.05, 0.36)
+	caja.size = Vector3(0.5, 0.08, 0.5)
 	forma.shape = caja
 	forma.position.y = 0.02
 	cuerpo.add_child(forma)

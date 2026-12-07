@@ -56,7 +56,7 @@ func _crear_lampara(i: int) -> void:
 	_rotas.append(false)
 	_parpadeo.append(0.0)
 	# Se rompen de la más cercana a la más lejana, con un poco de azar.
-	_umbral.append(0.10 + float(i) * 0.14 + _rng.randf_range(-0.03, 0.03))
+	_umbral.append((0.10 + float(i) * 0.14 + _rng.randf_range(-0.03, 0.03)) * float(Niveles.dif().luces))
 
 
 func reiniciar() -> void:

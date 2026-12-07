@@ -19,6 +19,9 @@ var _mensaje_t := 0.0
 var _sacudida := 0.0
 var _entrando := false
 var _audio: PanelAudio
+var _modo := 0                    # 0 elegir noche, 1 elegir dificultad
+var _dif_sel := 1
+var _dif_tarjetas: Array[Rect2] = []
 var _fundido := 1.0               # 1 = negro, entra de la oscuridad
 
 
@@ -62,6 +65,17 @@ func _process(delta: float) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if _entrando or _audio.visible:
 		return
+	if _modo == 1:
+		if event is InputEventMouseMotion:
+			for i in _dif_tarjetas.size():
+				if _dif_tarjetas[i].has_point(event.position):
+					_dif_sel = i
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			for i in _dif_tarjetas.size():
+				if _dif_tarjetas[i].has_point(event.position):
+					_dif_sel = i
+					_empezar()
+		return
 	if event is InputEventMouseMotion:
 		for i in _tarjetas.size():
 			if _tarjetas[i].has_point(event.position):
@@ -75,6 +89,19 @@ func _gui_input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if _entrando or _audio.visible or not (event is InputEventKey and event.pressed):
+		return
+	if _modo == 1:
+		match event.keycode:
+			KEY_A, KEY_LEFT:
+				_dif_sel = maxi(_dif_sel - 1, 0)
+			KEY_D, KEY_RIGHT:
+				_dif_sel = mini(_dif_sel + 1, Niveles.DIFICULTADES.size() - 1)
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
+				_empezar()
+			KEY_V:
+				_audio.abrir()
+			KEY_ESCAPE, KEY_BACKSPACE:
+				_modo = 0
 		return
 	match event.keycode:
 		KEY_V:
@@ -96,8 +123,30 @@ func _elegir() -> void:
 		_mensaje_t = 2.5
 		_sacudida = 1.0
 		return
+	# La noche está abierta: se pasa a elegir la dificultad.
+	_modo = 1
+	_dif_sel = Niveles.dificultad
+	_calcular_dificultades()
+
+
+func _empezar() -> void:
+	if _entrando:
+		return
 	_entrando = true
-	Niveles.ir_a(n)
+	Niveles.dificultad = _dif_sel
+	Niveles.guardar()
+	Niveles.ir_a(_seleccion + 1)
+
+
+func _calcular_dificultades() -> void:
+	_dif_tarjetas.clear()
+	var n := Niveles.DIFICULTADES.size()
+	var ancho := 138.0
+	var sep := 14.0
+	var total := n * ancho + (n - 1) * sep
+	var x0 := (size.x - total) * 0.5
+	for i in n:
+		_dif_tarjetas.append(Rect2(x0 + i * (ancho + sep), size.y * 0.5 - 70.0, ancho, 150.0))
 
 
 func _draw() -> void:
@@ -115,6 +164,18 @@ func _draw() -> void:
 	var pos := Vector2((size.x - ancho) * 0.5, 62.0)
 	draw_string(fuente, pos + Vector2(2, 2), titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(0, 0, 0, 0.9))
 	draw_string(fuente, pos, titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, COLOR_SANGRE * Color(1, 1, 1, _parpadeo))
+	if _modo == 1:
+		_texto_centrado("NOCHE %d  ·  elige la dificultad" % (_seleccion + 1), 86.0, 12, Color(COLOR_HUESO, 0.6))
+		if _dif_tarjetas.is_empty():
+			_calcular_dificultades()
+		for i in _dif_tarjetas.size():
+			_dibujar_dificultad(i)
+		var pulso_d := 0.55 + 0.45 * absf(sin(_t * 2.2))
+		_texto_centrado("PRESIONA ENTER PARA EMPEZAR", size.y - 50.0, 15, Color(COLOR_HUESO, pulso_d))
+		_texto_centrado("A / D o clic: dificultad   ·   Enter: empezar   ·   Esc: volver", size.y - 22.0, 10, Color(COLOR_HUESO, 0.55))
+		if _fundido > 0.0:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, _fundido))
+		return
 	_texto_centrado("Elige tu noche", 86.0, 12, Color(COLOR_HUESO, 0.6))
 
 	for i in _tarjetas.size():
@@ -131,6 +192,39 @@ func _draw() -> void:
 
 	if _fundido > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, _fundido))
+
+
+const COLORES_DIF := [
+	Color(0.55, 0.78, 0.5),
+	Color(0.88, 0.84, 0.72),
+	Color(0.92, 0.55, 0.2),
+	Color(0.78, 0.06, 0.08),
+]
+
+
+func _dibujar_dificultad(i: int) -> void:
+	var d: Dictionary = Niveles.DIFICULTADES[i]
+	var enfocada := i == _dif_sel
+	var color: Color = COLORES_DIF[i]
+	var r := _dif_tarjetas[i]
+	var pesadilla := i == Niveles.DIFICULTADES.size() - 1
+	if pesadilla and enfocada:
+		r.position += Vector2(sin(_t * 61.0), cos(_t * 53.0)) * 1.2
+	draw_rect(r, Color(0.045, 0.04, 0.045) if not pesadilla else Color(0.07, 0.02, 0.025))
+	var brillo := _parpadeo if (enfocada and pesadilla) else 1.0
+	draw_rect(r, Color(color, (0.95 if enfocada else 0.3) * brillo), false, 2.0 if enfocada else 1.0)
+	for esquina in [r.position, r.position + Vector2(r.size.x, 0), r.position + Vector2(0, r.size.y), r.end]:
+		draw_circle(esquina, 2.0, Color(color, 0.8 if enfocada else 0.3))
+	var col_texto := Color(color, 1.0 if enfocada else 0.55)
+	_texto_en(r, d.nombre, 34.0, 14 if i < 3 else 13, col_texto)
+	var lineas: PackedStringArray = (d.desc as String).split("\n")
+	for k in lineas.size():
+		_texto_en(r, lineas[k], 60.0 + k * 12.0, 8, Color(COLOR_HUESO, 0.8 if enfocada else 0.45))
+	# Resumen de qué cambia, en cifras sencillas.
+	var y := 100.0
+	_texto_en(r, "Paciencia  x%.2f" % float(d.plazo), y, 8, Color(COLOR_HUESO, 0.6 if enfocada else 0.35))
+	_texto_en(r, "Ritmo  x%.2f" % (1.0 / float(d.llegada)), y + 12.0, 8, Color(COLOR_HUESO, 0.6 if enfocada else 0.35))
+	_texto_en(r, "Recuperas vida: %d" % int(d.racha), y + 24.0, 8, Color(COLOR_HUESO, 0.6 if enfocada else 0.35))
 
 
 func _dibujar_tarjeta(i: int) -> void:

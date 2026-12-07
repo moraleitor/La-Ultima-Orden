@@ -108,8 +108,8 @@ func _avisos_activos() -> Array:
 						"extra": "%.1f s" % maxf(Config.COCCION_SEGUNDOS - _hornilla.tiempo, 0.0),
 					})
 				Ingrediente.Estado.COCIDO:
-					var margen := maxf(Config.QUEMADO_SEGUNDOS - _hornilla.tiempo, 0.0)
-					var total := maxf(Config.QUEMADO_SEGUNDOS - Config.COCCION_SEGUNDOS, 0.01)
+					var margen := maxf(Niveles.quemado_segundos() - _hornilla.tiempo, 0.0)
+					var total := maxf(Niveles.quemado_segundos() - Config.COCCION_SEGUNDOS, 0.01)
 					lista.append({
 						"texto": "A PUNTO", "valor": margen / total,
 						"color": Color(0.6, 0.8, 0.3), "extra": "%.1f s" % margen,

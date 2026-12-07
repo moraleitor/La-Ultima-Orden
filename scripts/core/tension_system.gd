@@ -26,7 +26,7 @@ func _reiniciar() -> void:
 func _on_entrega(indice: int, correcto: bool) -> void:
 	if correcto:
 		racha += 1
-		if racha >= Config.RACHA_PARA_RECUPERAR:
+		if racha >= Niveles.racha_para_recuperar():
 			# La recuperación se programa para el final de la reacción de este cliente.
 			_recuperacion_pendiente = indice
 			racha = 0

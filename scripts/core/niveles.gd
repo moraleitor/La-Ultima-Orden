@@ -9,7 +9,29 @@ const MENU := "res://scenes/ui/menu_niveles.tscn"
 
 const PACIENCIA_EXTRA_DOBLE := 15.0
 
+# Cada dificultad ajusta los tiempos y la intensidad de la noche. NORMAL es el juego tal como estaba.
+#  plazo: multiplica los segundos que espera cada cliente
+#  llegada: multiplica el espacio entre clientes (y la duración de la noche, para que cuadre)
+#  margen_quemado: multiplica el tiempo entre "a punto" y "quemado"
+#  racha: aciertos seguidos para recuperar una vida
+#  oscuridad: cuánto se apaga la luz al fallar
+#  ac_espera: multiplica el tiempo entre apariciones del acechador (menos = más seguido)
+#  ac_mirada: segundos de mirada fija para perder contra el acechador
+#  luces: multiplica cuándo empiezan a romperse las luces del pasillo (menos = antes)
+#  platos: platos limpios de reserva en la noche 2
+const DIFICULTADES := [
+	{"nombre": "FÁCIL", "desc": "Clientes pacientes\ny más tiempo para todo", "plazo": 1.3, "llegada": 1.2,
+		"margen_quemado": 1.5, "racha": 3, "oscuridad": 0.7, "ac_espera": 1.6, "ac_mirada": 26.0, "luces": 1.3, "platos": 3},
+	{"nombre": "NORMAL", "desc": "La noche como\nfue pensada", "plazo": 1.0, "llegada": 1.0,
+		"margen_quemado": 1.0, "racha": 4, "oscuridad": 1.0, "ac_espera": 1.0, "ac_mirada": 20.0, "luces": 1.0, "platos": 2},
+	{"nombre": "DIFÍCIL", "desc": "Menos paciencia,\nmás oscuridad", "plazo": 0.8, "llegada": 0.85,
+		"margen_quemado": 0.8, "racha": 5, "oscuridad": 1.15, "ac_espera": 0.7, "ac_mirada": 17.0, "luces": 0.8, "platos": 2},
+	{"nombre": "NIGHTMARE", "desc": "Sin piedad.\nTodo pasa más rápido", "plazo": 0.65, "llegada": 0.72,
+		"margen_quemado": 0.6, "racha": 7, "oscuridad": 1.3, "ac_espera": 0.45, "ac_mirada": 14.0, "luces": 0.6, "platos": 1},
+]
+
 var nivel := 1                      # noche que se está jugando
+var dificultad := 1                 # 0 fácil, 1 normal, 2 difícil, 3 nightmare
 var completados: Dictionary = {}    # nivel -> true cuando se ganó esa noche
 var derrota_por_acechador := false  # el mini espanto del nivel 2 causó la derrota
 
@@ -83,23 +105,36 @@ func cantidad() -> int:
 
 
 # --- Accesos usados por el núcleo (siempre del nivel actual) ---
+func dif() -> Dictionary:
+	return DIFICULTADES[clampi(dificultad, 0, DIFICULTADES.size() - 1)]
+
+
+func nombre_dificultad() -> String:
+	return dif().nombre
+
+
 func llegadas() -> Array:
-	return datos().llegadas
+	var f: float = dif().llegada
+	var res: Array = []
+	for t in datos().llegadas:
+		res.append(float(t) * f)
+	return res
 
 func pedidos() -> Array:
 	return datos().pedidos
 
 func turno_segundos() -> float:
-	return datos().turno_segundos
+	# La noche se estira o se acorta con el ritmo de los clientes (y con su paciencia, para que el último alcance a irse).
+	return datos().turno_segundos * maxf(float(dif().llegada), float(dif().plazo))
 
 func intro_segundos() -> float:
 	return datos().intro_segundos
 
 func plazo_primeros() -> float:
-	return datos().plazo_primeros
+	return datos().plazo_primeros * float(dif().plazo)
 
 func plazo_resto() -> float:
-	return datos().plazo_resto
+	return datos().plazo_resto * float(dif().plazo)
 
 func clientes_plazo_largo() -> int:
 	return datos().clientes_plazo_largo
@@ -107,7 +142,7 @@ func clientes_plazo_largo() -> int:
 
 # Segundos extra de paciencia para un cliente que pide dos o más ingredientes.
 func paciencia_extra_doble() -> float:
-	return datos().get("paciencia_extra_doble", PACIENCIA_EXTRA_DOBLE)
+	return float(datos().get("paciencia_extra_doble", PACIENCIA_EXTRA_DOBLE)) * float(dif().plazo)
 
 
 # Plazo total del cliente: el de su turno de llegada más la paciencia extra si pidió varias cosas.
@@ -117,6 +152,14 @@ func plazo_para(indice: int) -> float:
 	if lista.size() >= 2:
 		base += paciencia_extra_doble()
 	return base
+
+func quemado_segundos() -> float:
+	return Config.COCCION_SEGUNDOS + (Config.QUEMADO_SEGUNDOS - Config.COCCION_SEGUNDOS) * float(dif().margen_quemado)
+
+
+func racha_para_recuperar() -> int:
+	return int(dif().racha)
+
 
 func receta(clave: String) -> Array:
 	return datos().recetas.get(clave, [])
@@ -149,6 +192,7 @@ func guardar() -> void:
 	var cfg := ConfigFile.new()
 	for n in _niveles:
 		cfg.set_value("progreso", "nivel_%d" % n, completados.get(n, false))
+	cfg.set_value("progreso", "dificultad", dificultad)
 	cfg.save(ARCHIVO)
 
 
@@ -158,3 +202,4 @@ func cargar() -> void:
 		return
 	for n in _niveles:
 		completados[n] = bool(cfg.get_value("progreso", "nivel_%d" % n, false))
+	dificultad = clampi(int(cfg.get_value("progreso", "dificultad", 1)), 0, DIFICULTADES.size() - 1)

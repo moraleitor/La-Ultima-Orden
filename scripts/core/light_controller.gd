@@ -25,7 +25,8 @@ func _on_tension_cambio(nivel: int) -> void:
 	if nivel >= Config.TENSION_MAX:
 		_fijar(0.0)     # TODO (Danna): el apagón oculta cocina e interfaz durante 3 s
 		return
-	var objetivo: float = Config.LUZ_POR_NIVEL[nivel]
+	# La dificultad oscurece más o menos la cocina al fallar.
+	var objetivo: float = clampf(1.0 - (1.0 - float(Config.LUZ_POR_NIVEL[nivel])) * float(Niveles.dif().oscuridad), 0.08, 1.0)
 	if not subio and not bajo:
 		return
 	if _tween:

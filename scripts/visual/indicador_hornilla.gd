@@ -28,7 +28,7 @@ func _process(_delta: float) -> void:
 
 		Ingrediente.Estado.COCIDO:
 			# Fase de punto perfecto: el ingrediente está listo para llevar al plato con margen de seguridad
-			var margen: float = maxf(Config.QUEMADO_SEGUNDOS - hornilla.tiempo, 0.0)
+			var margen: float = maxf(Niveles.quemado_segundos() - hornilla.tiempo, 0.0)
 			text = "Perfecto \n%.1f s" % margen
 			modulate = Color("9acd20ff")
 

@@ -2,14 +2,13 @@ extends Node3D
 ## Mesa de la noche 2. Gestiona los platos: cada entrega gasta un plato limpio,
 ## el cliente que se va deja el plato sucio y hay que lavarlo en el fregadero.
 
-const PLATOS_RESERVA := 2        # platos limpios extra además del que está en uso
 const MAX_VISIBLES := 5
 const ESPERA_PLATO_NUEVO := 0.9
 const Z_SUCIO := -0.2
 const POS_PILA := Vector3(2.05, 0.9, 0.5)
 const LOZA: PackedScene = preload("res://assets/modelos/Cooking Assets/GLB/Plates/plate_001.glb")
 
-var limpios := PLATOS_RESERVA     # platos listos en la pila
+var limpios := int(Niveles.dif().platos)     # platos listos en la pila
 var _servidos := {}                # indice de cliente -> true si recibió un plato
 var _pila: Node3D
 var _plato_en_uso_listo := true
@@ -107,6 +106,6 @@ func _reiniciar() -> void:
 	for p in get_tree().get_nodes_in_group("plato_sucio"):
 		p.queue_free()
 	_servidos.clear()
-	limpios = PLATOS_RESERVA
+	limpios = int(Niveles.dif().platos)
 	plato.disponible = true
 	_actualizar_pila()

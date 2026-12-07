@@ -124,7 +124,7 @@ func _dibujar() -> void:
 	var pos := Vector2((tam.x - ancho) * 0.5, tam.y * 0.5 - 112.0)
 	_lienzo.draw_string(fuente, pos + Vector2(2, 2), titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(0, 0, 0, 0.9))
 	_lienzo.draw_string(fuente, pos, titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, COLOR_SANGRE * Color(1, 1, 1, parpadeo))
-	var sub := "la noche espera"
+	var sub := "NOCHE %d  ·  %s" % [Niveles.nivel, Niveles.nombre_dificultad()]
 	var sw := fuente.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	_lienzo.draw_string(fuente, Vector2((tam.x - sw) * 0.5, pos.y + 24.0), sub,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(COLOR_HUESO, 0.5))

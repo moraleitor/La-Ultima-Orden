@@ -6,7 +6,7 @@ extends Node3D
 ## No hay avisos: la mirada se detecta con un raycast desde el centro de la cámara,
 ## así que hay que apuntarle de verdad.
 
-const SEGUNDOS_MIRADA := 20.0
+# Segundos seguidos de mirada para perder; depende de la dificultad (20 en NORMAL).
 const TOLERANCIA := 0.3          # s que se perdona al perder el punto de mira por un instante
 const RADIO_COLISION := 0.12
 const PRIMERA_APARICION := Vector2(14.0, 24.0)
@@ -59,9 +59,17 @@ func _ready() -> void:
 	Events.amanecer_iniciado.connect(_on_fin)
 
 
+func segundos_mirada() -> float:
+	return float(Niveles.dif().ac_mirada)
+
+
+func _f_espera() -> float:
+	return float(Niveles.dif().ac_espera)
+
+
 func _on_turno() -> void:
 	activo = true
-	_espera = _rng.randf_range(PRIMERA_APARICION.x, PRIMERA_APARICION.y)
+	_espera = _rng.randf_range(PRIMERA_APARICION.x, PRIMERA_APARICION.y) * _f_espera()
 
 
 func _on_intento() -> void:
@@ -99,14 +107,14 @@ func _process(delta: float) -> void:
 	_vida -= delta
 	if _vida <= 0.0:
 		_ocultar()
-		_espera = _rng.randf_range(ENTRE_APARICIONES.x, ENTRE_APARICIONES.y)
+		_espera = _rng.randf_range(ENTRE_APARICIONES.x, ENTRE_APARICIONES.y) * _f_espera()
 		return
 
 	_mirando = _lo_estoy_mirando()
 	if _mirando:
 		_sin_mirar = 0.0
 		tiempo_mirando += delta
-		if tiempo_mirando >= SEGUNDOS_MIRADA:
+		if tiempo_mirando >= segundos_mirada():
 			_derrota()
 	else:
 		_sin_mirar += delta
@@ -374,7 +382,7 @@ func _construir_pistas() -> void:
 func _actualizar_pistas(delta: float) -> void:
 	var objetivo := 0.0
 	if _mirando and presente and not _jugando_susto:
-		objetivo = 0.3 + 0.7 * clampf(tiempo_mirando / SEGUNDOS_MIRADA, 0.0, 1.0)
+		objetivo = 0.3 + 0.7 * clampf(tiempo_mirando / segundos_mirada(), 0.0, 1.0)
 	_intensidad = move_toward(_intensidad, objetivo, delta * (1.6 if objetivo > _intensidad else 0.9))
 	_vineta.queue_redraw()
 	if _latido != null:

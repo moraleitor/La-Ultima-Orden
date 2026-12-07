@@ -83,7 +83,7 @@ func _process(delta: float) -> void:
 			" COCIDA a los ", snapped(tiempo, 0.1), " segundos."
 		)
 
-	if tiempo >= Config.QUEMADO_SEGUNDOS and ingrediente.estado == Ingrediente.Estado.COCIDO:
+	if tiempo >= Niveles.quemado_segundos() and ingrediente.estado == Ingrediente.Estado.COCIDO:
 		ingrediente.set_estado(Ingrediente.Estado.QUEMADO)
 		_teñir_ingrediente(Color(0.21, 0.20, 0.18))
 		Events.ingrediente_quemado.emit(self)

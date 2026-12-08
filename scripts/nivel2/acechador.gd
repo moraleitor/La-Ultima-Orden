@@ -2,12 +2,13 @@ class_name Acechador
 extends Node3D
 ## Mini espanto de la noche 2. Es pequeño, negro y se queda quieto en algún rincón
 ## de la cocina: debajo de la estufa, sobre la mesa, en el piso o en la pared.
-## Si el jugador lo mira sin parar durante 20 segundos aparece el screamer y pierde.
-## No hay avisos: la mirada se detecta con un raycast desde el centro de la cámara,
-## así que hay que apuntarle de verdad.
+## Si el jugador lo mira durante 5 segundos seguidos, aparece el screamer y pierde.
+## Si aparta la mira, el contador vuelve a cero.
+## No hay contador en pantalla. Un rayo desde el centro de la cámara detecta
+## si el jugador apunta directamente al acechador.
 
-# Segundos seguidos de mirada para perder; depende de la dificultad (20 en NORMAL).
-const TOLERANCIA := 0.3          # s que se perdona al perder el punto de mira por un instante
+# Segundos seguidos de mirada para perder, en cualquier dificultad.
+const SEGUNDOS_MIRADA := 5.0
 const RADIO_COLISION := 0.12
 const PRIMERA_APARICION := Vector2(14.0, 24.0)
 const ENTRE_APARICIONES := Vector2(14.0, 28.0)
@@ -29,7 +30,6 @@ const SITIOS: Array[Vector3] = [
 var activo := false              # el turno está en marcha
 var presente := false
 var tiempo_mirando := 0.0        # segundos seguidos que lleva mirándolo
-var _sin_mirar := 0.0
 var _espera := 0.0
 var _vida := 0.0
 var _jugando_susto := false
@@ -60,7 +60,7 @@ func _ready() -> void:
 
 
 func segundos_mirada() -> float:
-	return float(Niveles.dif().ac_mirada)
+	return SEGUNDOS_MIRADA
 
 
 func _f_espera() -> float:
@@ -112,14 +112,12 @@ func _process(delta: float) -> void:
 
 	_mirando = _lo_estoy_mirando()
 	if _mirando:
-		_sin_mirar = 0.0
 		tiempo_mirando += delta
 		if tiempo_mirando >= segundos_mirada():
 			_derrota()
 	else:
-		_sin_mirar += delta
-		if _sin_mirar > TOLERANCIA:
-			tiempo_mirando = 0.0
+		# Al apartar la mira, la próxima mirada empieza desde cero.
+		tiempo_mirando = 0.0
 
 
 func _lo_estoy_mirando() -> bool:
@@ -143,7 +141,6 @@ func _aparecer() -> void:
 	_mirar_a(Vector3(0.0, sitio.y, 1.0) if absf(sitio.x) < 3.0 else Vector3(sitio.x * 0.3, sitio.y, 1.0))
 	presente = true
 	tiempo_mirando = 0.0
-	_sin_mirar = 0.0
 	_vida = _rng.randf_range(DURACION.x, DURACION.y)
 	_cuerpo.collision_layer = 1
 	show()
@@ -168,7 +165,6 @@ func _ocultar() -> void:
 	presente = false
 	_mirando = false
 	tiempo_mirando = 0.0
-	_sin_mirar = 0.0
 	if _cuerpo != null:
 		_cuerpo.collision_layer = 0
 	hide()
